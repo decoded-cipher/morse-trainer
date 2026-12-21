@@ -873,3 +873,69 @@ select {
   background: color-mix(in srgb, var(--good) 18%, transparent);
   border-color: var(--good);
 }
+
+/* Drills */
+.mono {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-weight: 700;
+}
+
+input.copy-line {
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  min-width: 0;
+  flex: 1;
+}
+
+.choices {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+
+.choice {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.choice.right {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+}
+
+.choice.wrong {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+}
+
+.prompt {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0.6rem 0;
+}
+
+.reveal {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.75rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .top .tabs {
+    justify-content: space-between;
+  }
+
+  .tabs a {
+    padding: 0.3rem 0.35rem;
+    font-size: 0.92rem;
+  }
+}

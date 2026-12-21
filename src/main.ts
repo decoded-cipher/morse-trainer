@@ -1,6 +1,7 @@
 import './style.css';
 import { loadSettings, type Settings } from './state/settings';
 import { $ } from './ui/dom';
+import { mountDrills } from './ui/drills';
 import { mountExam } from './ui/exam';
 import { mountLearn } from './ui/learn';
 import { setupPanels } from './ui/panels';
@@ -19,6 +20,7 @@ const ROUTES: Route[] = [
   { id: 'learn', label: 'Learn', mount: mountLearn },
   { id: 'receive', label: 'Receive', mount: mountReceive },
   { id: 'send', label: 'Send', mount: mountSend },
+  { id: 'drills', label: 'Q codes', mount: mountDrills },
   { id: 'exam', label: 'Exam', mount: mountExam },
 ];
 
