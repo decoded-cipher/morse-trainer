@@ -8,10 +8,10 @@ Site: https://decoded-cipher.github.io/morse-trainer/
 
 ## What's in it
 
-- **Learn:** Koch-method lessons that add one character at a time, and a character game with hints that fade once you know a character.
-- **Receive:** random five-character groups at your chosen speed with Farnsworth spacing, checked character by character. Characters you miss come up more often.
+- **Learn:** one character at a time, both ways: see a letter and key it with dot and dash buttons, or hear it and name it. Hints show until you learn a character; you start with three and a new one joins as you learn them, with progress lights across the top. Letters, figures and exam punctuation.
+- **Receive:** random five-character groups (or just the letters you've reached in Learn) at your chosen speed with Farnsworth spacing, checked character by character. Characters you miss come up more often.
 - **Send:** straight key (spacebar or touch) or iambic paddles (modes A and B), with sidetone, live decoding and a timing tape against ideal timing.
-- **Q codes:** all 30 Q codes in the ASOC syllabus, both ways, plus callsign and contact (QSO) copying.
+- **Q codes:** all 30 Q codes in the ASOC syllabus, both ways, learned a few at a time, plus callsign and contact (QSO) copying.
 - **Exam:** a mock of the ASOC Morse test, marked with its rule: 5 errors or fewer, or one full minute without an error.
 - **Chart:** the text-to-Morse converter from the original app, and a tap-to-hear chart of every character.
 
@@ -19,7 +19,7 @@ It fits on one screen on phones and desktops, works offline once loaded, and can
 
 A real key can be used through a USB adapter that acts as a keyboard, a game controller or a MIDI device.
 
-<img src="docs/screenshot-learn-mobile.png" alt="Character game on a phone" width="260" />
+<img src="docs/screenshot-learn-mobile.png" alt="Learn on a phone: key each letter with dot and dash" width="260" />
 
 ## Development
 
