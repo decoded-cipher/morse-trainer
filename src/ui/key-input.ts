@@ -22,7 +22,11 @@ const DAH_KEYS = new Set(['BracketRight', 'KeyX', 'ArrowRight', 'ControlRight'])
 
 export const KEY_HELP = `Straight key: hold the <kbd>Space</kbd> bar, or press and hold the big key.
   Paddles: <kbd>Z</kbd>/<kbd>X</kbd>, <kbd>[</kbd>/<kbd>]</kbd>, <kbd>←</kbd>/<kbd>→</kbd> or the on-screen paddles.
-  A USB keyer adapter that types these keys works too.`;
+  A real key works through a USB adapter that acts as a keyboard, a game controller (first two buttons) or a MIDI device
+  (use <em>Connect MIDI</em>).`;
+
+/** A side of the key: the straight key and the dit paddle are "left". */
+type Side = 'left' | 'right';
 
 export interface KeyInput {
   readonly decoder: KeyingDecoder;
@@ -66,6 +70,7 @@ export function createKeyInput(
     <label class="field check" data-show="iambic">
       <span><input type="checkbox" data-role="swap" /> Swap paddles</span>
     </label>
+    <button type="button" class="small-button" data-role="midi" title="Use a MIDI keyer adapter">Connect MIDI</button>
   `;
   keyArea.innerHTML = `
     <button type="button" class="key" data-role="straight-key" data-show="straight" aria-label="Morse key: press and hold">KEY</button>
@@ -98,11 +103,30 @@ export function createKeyInput(
 
   const keyer = new IambicKeyer({ keyDown, keyUp }, timing.dit, options.iambicMode);
 
+  // Game controllers (and USB key adapters that act as one): first button is left, second is right.
+  const padState: Record<Side, boolean> = { left: false, right: false };
+  const pollGamepads = () => {
+    if (!('getGamepads' in navigator)) return;
+    const pressed: Record<Side, boolean> = { left: false, right: false };
+    for (const pad of navigator.getGamepads()) {
+      if (!pad) continue;
+      if (pad.buttons[0]?.pressed) pressed.left = true;
+      if (pad.buttons[1]?.pressed) pressed.right = true;
+    }
+    for (const side of ['left', 'right'] as const) {
+      if (pressed[side] !== padState[side]) {
+        padState[side] = pressed[side];
+        press(side, pressed[side]);
+      }
+    }
+  };
+
   const ticker = window.setInterval(() => {
+    pollGamepads();
     const before = decoder.pending;
     decoder.tick(performance.now());
     if (before !== decoder.pending) events.onChange?.();
-  }, 20);
+  }, 10);
 
   const paddleFor = (side: 'left' | 'right'): Paddle => ((side === 'left') !== options.swapPaddles ? 'dit' : 'dah');
 
@@ -116,6 +140,45 @@ export function createKeyInput(
     if (down && !enabled) return;
     keyer.press(paddleFor(side), down);
   };
+
+  /** One entry point for every input: keyboard, touch, controller and MIDI. */
+  function press(side: Side, down: boolean): void {
+    if (options.keyType === 'straight') {
+      if (side === 'left') straightPress(down);
+    } else {
+      paddlePress(side, down);
+    }
+  }
+
+  // MIDI keyers: the first note seen is the left side (straight key or dit), any other note is the right.
+  let midiAccess: MIDIAccess | undefined;
+  let leftNote: number | undefined;
+  const onMidi = (event: MIDIMessageEvent) => {
+    const data = event.data;
+    if (!data || data.length < 3) return;
+    const kind = data[0] & 0xf0;
+    const note = data[1];
+    const velocity = data[2];
+    if (kind !== 0x90 && kind !== 0x80) return;
+    leftNote ??= note;
+    void sidetone.prepare();
+    press(note === leftNote ? 'left' : 'right', kind === 0x90 && velocity > 0);
+  };
+  const midiButton = $<HTMLButtonElement>(controls, '[data-role="midi"]');
+  if (!('requestMIDIAccess' in navigator)) midiButton.hidden = true;
+  midiButton.addEventListener('click', async () => {
+    try {
+      midiAccess = await navigator.requestMIDIAccess();
+      const inputs = [...midiAccess.inputs.values()];
+      for (const input of inputs) input.onmidimessage = onMidi;
+      midiAccess.onstatechange = () => {
+        for (const input of midiAccess?.inputs.values() ?? []) input.onmidimessage = onMidi;
+      };
+      midiButton.textContent = inputs.length ? `MIDI: ${inputs.length} connected` : 'MIDI: none found';
+    } catch {
+      midiButton.textContent = 'MIDI not allowed';
+    }
+  });
 
   const apply = () => {
     saveJson(OPTIONS_KEY, options);
@@ -221,6 +284,7 @@ export function createKeyInput(
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKey);
       window.removeEventListener('blur', onBlur);
+      for (const input of midiAccess?.inputs.values() ?? []) input.onmidimessage = null;
       keyer.stop();
       sidetone.off();
     },
