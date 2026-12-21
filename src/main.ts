@@ -91,3 +91,8 @@ function show(): void {
 
 window.addEventListener('hashchange', show);
 show();
+
+// Works offline once loaded, and can be installed to the home screen.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+}
