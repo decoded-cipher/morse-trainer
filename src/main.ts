@@ -1,6 +1,7 @@
 import './style.css';
 import { loadSettings } from './state/settings';
 import { $ } from './ui/dom';
+import { mountExam } from './ui/exam';
 import { mountReceive } from './ui/receive';
 import type { MountScreen, Screen } from './ui/screen';
 import { mountSend } from './ui/send';
@@ -15,6 +16,7 @@ interface Route {
 const ROUTES: Route[] = [
   { id: 'receive', label: 'Receive', mount: mountReceive },
   { id: 'send', label: 'Send', mount: mountSend },
+  { id: 'exam', label: 'Exam', mount: mountExam },
 ];
 
 const app = $<HTMLDivElement>(document, '#app');

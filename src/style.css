@@ -460,3 +460,75 @@ kbd {
 .key-area.disabled .key {
   opacity: 0.4;
 }
+
+/* Exam */
+.stage {
+  font-weight: 600;
+}
+
+.clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0.25rem 0;
+}
+
+.clock:empty {
+  display: none;
+}
+
+.passage {
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.verdict {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 0.25rem 0;
+}
+
+.verdict.pass,
+td.pass {
+  color: var(--good);
+}
+
+.verdict.fail,
+td.fail {
+  color: var(--bad);
+}
+
+.pass-banner {
+  background: var(--miss-bg);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table.history {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+table.history th,
+table.history td {
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+table.history th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+details {
+  margin-top: 0.75rem;
+}
