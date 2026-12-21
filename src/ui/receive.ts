@@ -6,6 +6,7 @@ import { compare, missedChars } from '../scoring/compare';
 import type { Settings } from '../state/settings';
 import { loadJson, saveJson } from '../state/storage';
 import { type CharStats, loadStats, recordRound, saveStats, weakest, weightsFrom } from '../state/stats';
+import { playRight, playWrong } from '../game/sounds';
 import { $, escapeHtml } from './dom';
 import type { Screen } from './screen';
 
@@ -160,6 +161,7 @@ export function mountReceive(root: HTMLElement, initialSettings: Settings): Scre
     saveStats(stats);
 
     const percent = result.total ? Math.round((result.correct / result.total) * 100) : 0;
+    void (percent >= 90 ? playRight : playWrong)(Math.min(settings.volume, 0.4));
     const marks = result.marks
       .map((mark) => {
         if (mark.kind === 'correct') return escapeHtml(mark.sent);

@@ -142,7 +142,7 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
     if (options.mode === 'key') {
       hintBox.innerHTML = showHint
         ? `<span class="code big-code">${codeHtml(code, typed)}</span>`
-        : `<span class="code big-code ghost">${[...typed].map((e) => `<span class="${e === '.' ? 'dot' : 'dash'} done"></span>`).join('') || '<span class="muted small">no hint: you know this one</span>'}</span>`;
+        : `<span class="code big-code ghost">${[...typed].map((e) => `<span class="${e === '.' ? 'dot' : 'dash'} done"></span>`).join('') || '<span class="muted small">no hint now</span>'}</span>`;
     } else {
       hintBox.innerHTML = showHint
         ? `<span class="code big-code">${codeHtml(code)}</span>`

@@ -5,6 +5,7 @@ import { compare, type Comparison } from '../scoring/compare';
 import { charStartTimes, errorTimes, judge, longestCleanStretch, textDuration, type Verdict } from '../scoring/exam';
 import type { Settings } from '../state/settings';
 import { loadJson, saveJson } from '../state/storage';
+import { playUnlock, playWrong } from '../game/sounds';
 import { $, escapeHtml } from './dom';
 import { createKeyInput, KEY_HELP, type KeyInput } from './key-input';
 import type { Screen } from './screen';
@@ -177,6 +178,8 @@ export function mountExam(root: HTMLElement, initialSettings: Settings): Screen 
     setup.hidden = false;
   };
 
+  const announce = (verdict: Verdict) => void (verdict.passed ? playUnlock : playWrong)(Math.min(settings.volume, 0.4));
+
   const resultHtml = (verdict: Verdict, result: Comparison, side: TestKind, passage: string) => `
     <p class="verdict ${verdict.passed ? 'pass' : 'fail'}">${verdict.passed ? 'Pass' : 'Not yet'}</p>
     <p>${escapeHtml(verdict.reason)}</p>
@@ -259,6 +262,7 @@ export function mountExam(root: HTMLElement, initialSettings: Settings): Screen 
       const errors = errorTimes(result, charStartTimes(passage, timing), 'sent');
       const clean = longestCleanStretch(errors, 0, total);
       const verdict = judge(result.errors, clean);
+      announce(verdict);
       record({ kind: 'receive', errors: result.errors, cleanSeconds: Math.floor(clean / 1000), passed: verdict.passed });
       run.innerHTML = `<h2>Receiving test</h2>${resultHtml(verdict, result, 'receive', passage)}`;
       bindResultButtons('receive');
@@ -342,6 +346,7 @@ export function mountExam(root: HTMLElement, initialSettings: Settings): Screen 
       const clean = longestCleanStretch(errors, 0, elapsed);
       const wpm = elapsed > 0 ? examLength(sent) / 5 / (elapsed / 60_000) : 0;
       const verdict = judge(result.errors, clean, wpm);
+      announce(verdict);
       record({ kind: 'send', errors: result.errors, cleanSeconds: Math.floor(clean / 1000), passed: verdict.passed, wpm });
       run.innerHTML = `<h2>Sending test</h2>
         <p class="muted">Time ${formatTime(elapsed)} · speed ${wpm.toFixed(1)} wpm (exam counting)</p>
