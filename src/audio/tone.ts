@@ -1,4 +1,5 @@
 import type { Segment } from '../morse/timing';
+import { audioContext } from './context';
 
 /** Time for each tone to fade in and out. Without it every beep starts and ends with a click. */
 const RAMP_SECONDS = 0.005;
@@ -27,8 +28,8 @@ export class TonePlayer {
   /** Plays the segments; resolves when they finish or playback is stopped. */
   async play(segments: Segment[], options: ToneOptions): Promise<void> {
     this.stop();
-    const context = this.context ?? (this.context = new AudioContext());
-    if (context.state === 'suspended') await context.resume();
+    const context = await audioContext();
+    this.context = context;
 
     const gain = context.createGain();
     gain.gain.value = 0;
