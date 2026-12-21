@@ -996,3 +996,228 @@ textarea.morse-text {
   padding: 0.4rem 0.6rem;
   align-self: flex-end;
 }
+
+/* Learn: one character at a time */
+.learn {
+  gap: 0.4rem;
+}
+
+.learn-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--line);
+  border-radius: 0.6rem;
+  padding: 0.2rem;
+  gap: 0.2rem;
+}
+
+.segmented button {
+  border: 0;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.45rem;
+  font-size: 0.875rem;
+}
+
+.segmented button[aria-checked='true'] {
+  background: var(--card);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+}
+
+.lights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.22rem;
+  justify-content: center;
+}
+
+.light {
+  min-width: 1.45rem;
+  padding: 0.05rem 0.2rem;
+  text-align: center;
+  border-radius: 0.35rem;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  opacity: 0.45;
+  transition: all 200ms;
+}
+
+.light.playing {
+  opacity: 1;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.light.learned {
+  opacity: 1;
+  background: var(--good);
+  border-color: var(--good);
+  color: #fff;
+}
+
+.light.current {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.learn-status {
+  text-align: center;
+  margin: 0;
+}
+
+.learn-stage {
+  position: relative;
+  flex: 1;
+  min-height: 9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg));
+  border: 2px solid transparent;
+}
+
+.learn-stage.right {
+  animation: flash-right 450ms ease-out;
+}
+
+.learn-stage.wrong {
+  animation: shake 300ms ease-in-out, flash-wrong 450ms ease-out;
+}
+
+@keyframes flash-right {
+  from {
+    border-color: var(--good);
+    background: color-mix(in srgb, var(--good) 18%, var(--bg));
+  }
+}
+
+@keyframes flash-wrong {
+  from {
+    border-color: var(--bad);
+    background: var(--bad-bg);
+  }
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+.word {
+  display: flex;
+  gap: 0.15em;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-weight: 800;
+  font-size: clamp(2.6rem, 11vh, 5.5rem);
+  line-height: 1;
+}
+
+.w-char.done {
+  color: var(--good);
+  opacity: 0.6;
+}
+
+.w-char.current {
+  color: var(--accent);
+  border-bottom: 0.08em solid var(--accent);
+}
+
+.w-char.next {
+  color: var(--muted);
+  opacity: 0.45;
+}
+
+.hint {
+  min-height: 1.5rem;
+}
+
+.big-code .done {
+  background: var(--good);
+}
+
+.big-code .miss {
+  background: var(--bad);
+}
+
+.big-code:not(.ghost) .dot:not(.done):not(.miss),
+.big-code:not(.ghost) .dash:not(.done):not(.miss) {
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.toast {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 50%;
+  transform: translate(-50%, 1rem);
+  opacity: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  padding: 0.35rem 0.9rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  white-space: nowrap;
+  transition: all 250ms;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.dotdash {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  height: clamp(4.5rem, 16vh, 8rem);
+}
+
+.dotdash .key {
+  max-width: none;
+  font-size: 2.6rem;
+  letter-spacing: 0;
+}
+
+.letter-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
+  gap: 0.35rem;
+}
+
+.letter-keys .grid-char {
+  padding: 0.7rem 0;
+  font-size: 1.2rem;
+}
+
+.center {
+  text-align: center;
+  justify-content: center;
+}
+
+.dotdash .key .code {
+  pointer-events: none;
+}
+
+.dotdash .key.down .dot,
+.dotdash .key.down .dash {
+  background: var(--accent-fg);
+}
