@@ -27,7 +27,3 @@ npm run build   # type check and build into dist/
 ```
 
 Pushes to `master` deploy to GitHub Pages through `.github/workflows/pages.yml`.
-
-## Licence
-
-[MIT](LICENSE)
