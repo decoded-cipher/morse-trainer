@@ -939,3 +939,54 @@ input.copy-line {
     font-size: 0.92rem;
   }
 }
+
+/* Reference */
+h3 {
+  margin: 0.6rem 0 0.3rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.3rem;
+}
+
+.chart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.chart-item {
+  padding: 0.3rem 0.4rem;
+}
+
+.chart-item .code {
+  gap: 0.12rem;
+}
+
+.chart-item .dot {
+  width: 0.32rem;
+  height: 0.32rem;
+}
+
+.chart-item .dash {
+  width: 0.75rem;
+  height: 0.32rem;
+}
+
+textarea.morse-text {
+  text-transform: none;
+}
+
+@media (max-width: 380px) {
+  .tabs a {
+    padding: 0.3rem 0.25rem;
+    font-size: 0.86rem;
+  }
+}

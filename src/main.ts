@@ -6,6 +6,7 @@ import { mountExam } from './ui/exam';
 import { mountLearn } from './ui/learn';
 import { setupPanels } from './ui/panels';
 import { mountReceive } from './ui/receive';
+import { mountReference } from './ui/reference';
 import type { MountScreen, Screen } from './ui/screen';
 import { mountSend } from './ui/send';
 import { mountSettingsBar } from './ui/settings-bar';
@@ -22,6 +23,7 @@ const ROUTES: Route[] = [
   { id: 'send', label: 'Send', mount: mountSend },
   { id: 'drills', label: 'Q codes', mount: mountDrills },
   { id: 'exam', label: 'Exam', mount: mountExam },
+  { id: 'chart', label: 'Chart', mount: mountReference },
 ];
 
 const app = $<HTMLDivElement>(document, '#app');
