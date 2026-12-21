@@ -1,20 +1,33 @@
-# Morse Code Converter
-A simple **Morse Code Converter** that converts data from and to Morse Code, both visually and in sound. The converter fields could accept either Text (English) or Morse Code and could convert them to one another. The both scenarios the audio played will be of the Morse Code.
+# Morse Trainer
 
-Here in this project, Morse Code is represented visually using _periods **(.)**_ and _hyphens **(-)**_. The input fields aren't case sensitive. But while converting Morse Code back to text, it displays result as in Uppercase.
+A browser app for practising Morse code, both receiving (copying by ear) and sending (keying it yourself). It is built around the Morse test of the Indian amateur radio licence exam (ASOC, General grade): 8 words per minute, five minutes each of receiving and sending.
 
+Site: https://decoded-cipher.github.io/morse-trainer/
 
-## 🌟 Buttons
-- `CONVERT` - Convert Text to Morse Code _(Play Audio by default)_
-- `RESET` - Clear the input fields
-- `COPY TO CLIPBOARD` - Copy the Morse Code result to clipboard
-- `PLAY AUDIO` - Replay the Audio result of Morse Code
+> [!NOTE]
+> This is being rebuilt. The original text-to-Morse converter from 2022 is kept in the [v0-legacy release](https://github.com/decoded-cipher/morse-trainer/releases/tag/v0-legacy).
 
+## Planned
 
-## 🌟 Screenshots
+- **Learn:** characters introduced a few at a time, by sound (Koch method).
+- **Receive:** random characters, words, callsigns, Q codes and QSO lines at adjustable speed with Farnsworth spacing, scored as you type.
+- **Send:** straight key (spacebar or touch) and iambic paddles, with live decoding and a timing display.
+- **Exam simulator:** a full mock of the ASOC Morse test, scored with its pass rule.
+- **Converter:** text to Morse and back, as in the original.
 
-#### 📸 Desktop View
-![image](https://user-images.githubusercontent.com/44474792/156184555-88116de1-9888-4f6b-a42b-a0bd83c77327.png)
+## Development
 
-#### 📸 Mobile View
-![image](https://user-images.githubusercontent.com/44474792/156191316-e54f31a2-863e-4a44-9f68-f647889f2dd1.png)
+Needs Node.js 22 or later.
+
+```sh
+npm install
+npm run dev     # local server
+npm test        # unit tests
+npm run build   # type check and build into dist/
+```
+
+Pushes to `master` deploy to GitHub Pages through `.github/workflows/pages.yml`.
+
+## Licence
+
+[MIT](LICENSE)
