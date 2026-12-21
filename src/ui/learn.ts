@@ -1,6 +1,6 @@
 import { TonePlayer } from '../audio/tone';
 import { codeFor } from '../morse/codec';
-import { timingFor, toSegments } from '../morse/timing';
+import { durationMs, timingFor, toSegments } from '../morse/timing';
 import { CHAR_SETS, charSetById } from '../practice/charsets';
 import { pickChar, randomGroups } from '../practice/generate';
 import { LESSON_COUNT, PASS_PERCENT, lessonChars, lessonWeights, newChars } from '../practice/koch';
@@ -15,10 +15,13 @@ interface LearnState {
   lesson: number;
   best: Record<number, number>;
   drillSet: string;
+  /** Correct answers in a row per character; at MASTERED the hint disappears. */
+  mastery: Record<string, number>;
 }
 
 const STATE_KEY = 'morse-trainer:learn';
-const DEFAULT_STATE: LearnState = { lesson: 1, best: {}, drillSet: 'lesson' };
+const DEFAULT_STATE: LearnState = { lesson: 1, best: {}, drillSet: 'lesson', mastery: {} };
+const MASTERED = 3;
 
 /** Shows a code as big dots and dashes. */
 function codeHtml(code: string): string {
@@ -77,8 +80,7 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
     </section>
 
     <section class="card panel" data-title="Drill">
-      <h2>Instant character drill</h2>
-      <p class="muted small">One character plays: press its key or tap it, before you have time to think.</p>
+      <h2>Character game</h2>
       <div class="row">
         <label class="field">Characters
           <select data-role="drill-set">
@@ -86,8 +88,12 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
             ${CHAR_SETS.map((set) => `<option value="${set.id}">${escapeHtml(set.label)}</option>`).join('')}
           </select>
         </label>
-        <button type="button" class="primary" data-role="drill-start">Start drill</button>
+        <button type="button" class="primary" data-role="drill-start">Start</button>
         <button type="button" data-role="drill-stop" disabled>Stop</button>
+      </div>
+      <div class="stage" data-role="stage">
+        <div class="stage-char" data-role="stage-char">?</div>
+        <div class="stage-hint" data-role="stage-hint">Listen, then press the key or tap the letter. Hints fade once you get a character right ${MASTERED} times in a row.</div>
       </div>
       <p class="drill-feedback" data-role="drill-feedback" aria-live="polite"></p>
       <p class="muted small" data-role="drill-score"></p>
@@ -109,6 +115,10 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
   const drillFeedback = $<HTMLParagraphElement>(root, '[data-role="drill-feedback"]');
   const drillScoreText = $<HTMLParagraphElement>(root, '[data-role="drill-score"]');
   const drillGrid = $<HTMLDivElement>(root, '[data-role="drill-grid"]');
+  const stage = $<HTMLDivElement>(root, '[data-role="stage"]');
+  const stageChar = $<HTMLDivElement>(root, '[data-role="stage-char"]');
+  const stageHint = $<HTMLDivElement>(root, '[data-role="stage-hint"]');
+  state.mastery ??= {};
 
   const renderLessons = () => {
     lessonSelect.innerHTML = Array.from({ length: LESSON_COUNT }, (_, i) => i + 1)
@@ -179,6 +189,7 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
       message = `Keep going: ${PASS_PERCENT}% unlocks the next character.`;
     }
     save();
+    renderGrid();
     resultBox.innerHTML = `
       <p class="score"><strong>${percent}%</strong> correct · ${result.errors} error${result.errors === 1 ? '' : 's'}</p>
       <p class="sent">${result.marks
@@ -206,32 +217,51 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
 
   function renderGrid(): void {
     drillGrid.innerHTML = [...drillChars()]
-      .map((char) => `<button type="button" class="grid-char" data-answer="${escapeHtml(char)}">${escapeHtml(char)}</button>`)
+      .map((char) => {
+        const level = Math.min(state.mastery[char] ?? 0, MASTERED);
+        return `<button type="button" class="grid-char level-${level}" data-answer="${escapeHtml(char)}"
+          title="${level >= MASTERED ? 'Mastered' : `${level}/${MASTERED} in a row`}">${escapeHtml(char)}</button>`;
+      })
       .join('');
   }
 
   const renderDrillScore = () => {
     const { right, total, streak, times } = drillScore;
     const average = times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : 0;
-    drillScoreText.textContent = total
-      ? `${right}/${total} right · streak ${streak} · average answer ${average} ms after the character ends`
-      : '';
+    const chars = [...drillChars()];
+    const mastered = chars.filter((char) => (state.mastery[char] ?? 0) >= MASTERED).length;
+    drillScoreText.textContent =
+      `Mastered ${mastered}/${chars.length}` +
+      (total ? ` · ${right}/${total} right · streak ${streak}` : '') +
+      (times.length ? ` · ${average} ms to answer on average` : '');
   };
 
   const nextDrill = async () => {
     if (!drillActive) return;
     drillChar = pickChar(drillChars(), Math.random, weightsFrom(stats));
-    drillFeedback.textContent = '…';
-    await playChar(drillChar);
-    drillStarted = performance.now();
+    drillFeedback.textContent = '';
+    stage.className = 'stage listening';
+    stageChar.textContent = '?';
+    const showHint = (state.mastery[drillChar] ?? 0) < MASTERED;
+    stageHint.innerHTML = showHint ? `<span class="code big-code">${codeHtml(codeFor(drillChar) ?? '')}</span>` : 'No hint: you know this one';
+    // Answers count from the moment the character finishes; answering early is fine.
+    const segments = toSegments(drillChar, timingFor(settings.charWpm));
+    drillStarted = performance.now() + 100 + durationMs(segments) - timingFor(settings.charWpm).wordGap;
+    await player.play(segments, { frequency: settings.frequency, volume: settings.volume });
   };
 
   const answer = (char: string) => {
     if (!drillActive || !drillChar || drillStarted === 0) return;
-    const reaction = performance.now() - drillStarted;
+    const reaction = Math.max(performance.now() - drillStarted, 0);
+    player.stop();
     const correct = char.toUpperCase() === drillChar;
     drillScore.total++;
     stats = recordRound(stats, [drillChar], correct ? [] : [drillChar]);
+    state.mastery[drillChar] = correct ? Math.min((state.mastery[drillChar] ?? 0) + 1, MASTERED + 2) : 0;
+    save();
+    stage.className = `stage ${correct ? 'right' : 'wrong'}`;
+    stageChar.textContent = drillChar;
+    stageHint.innerHTML = `<span class="code big-code">${codeHtml(codeFor(drillChar) ?? '')}</span>`;
     saveStats(stats);
     if (correct) {
       drillScore.right++;
@@ -243,6 +273,7 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
       drillFeedback.innerHTML = `<span class="bad">${escapeHtml(char.toUpperCase())}</span> — it was <strong>${escapeHtml(drillChar)}</strong> <span class="code inline">${codeHtml(codeFor(drillChar) ?? '')}</span>`;
     }
     drillStarted = 0;
+    renderGrid();
     renderDrillScore();
     window.setTimeout(() => void nextDrill(), correct ? 400 : 1400);
   };
@@ -252,6 +283,7 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
     state.drillSet = drillSetSelect.value;
     save();
     renderGrid();
+    renderDrillScore();
     drillSetSelect.blur();
   });
   drillStart.addEventListener('click', () => {
@@ -269,6 +301,8 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
     drillStart.disabled = false;
     drillStop.disabled = true;
     drillFeedback.textContent = '';
+    stage.className = 'stage';
+    stageChar.textContent = '?';
   };
   drillStop.addEventListener('click', stopDrill);
   drillGrid.addEventListener('click', (event) => {
@@ -286,6 +320,7 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
   renderLessons();
   renderIntro();
   renderGrid();
+  renderDrillScore();
 
   return {
     destroy: () => {
