@@ -1,9 +1,17 @@
 :root {
   color-scheme: light dark;
   --bg: #fafaf9;
+  --card: #ffffff;
   --fg: #1c1917;
   --muted: #78716c;
+  --line: #e7e5e4;
   --accent: #b45309;
+  --accent-fg: #ffffff;
+  --good: #15803d;
+  --bad: #b91c1c;
+  --bad-bg: #fee2e2;
+  --miss-bg: #fef3c7;
+  --extra-bg: #e0e7ff;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   background: var(--bg);
@@ -13,29 +21,245 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0c0a09;
+    --card: #1c1917;
     --fg: #f5f5f4;
     --muted: #a8a29e;
+    --line: #292524;
     --accent: #f59e0b;
+    --accent-fg: #1c1917;
+    --bad: #fca5a5;
+    --bad-bg: #450a0a;
+    --miss-bg: #422006;
+    --extra-bg: #1e1b4b;
   }
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
+}
+
+#app {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
 }
 
 a {
   color: var(--accent);
 }
 
-.placeholder {
-  max-width: 32rem;
-  padding: 2rem 1.5rem;
-  text-align: center;
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.top {
+  margin-bottom: 1rem;
+}
+
+.top p {
+  margin: 0.25rem 0 0;
 }
 
 .muted {
   color: var(--muted);
+}
+
+.small {
+  font-size: 0.875rem;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem 1.25rem;
+}
+
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.setting-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.setting output {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.setting input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.buttons {
+  align-items: center;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.field.copy {
+  width: 100%;
+}
+
+select,
+input[type='number'],
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+select,
+input[type='number'],
+textarea {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.6rem;
+}
+
+input[type='number'] {
+  width: 6rem;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+button {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.link {
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.result:empty {
+  display: none;
+}
+
+.score {
+  margin: 0.5rem 0;
+  font-size: 1.05rem;
+}
+
+.sent {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  word-break: break-word;
+  margin: 0.25rem 0;
+}
+
+.mark {
+  border-radius: 0.2rem;
+  padding: 0 0.1em;
+}
+
+.mark.wrong {
+  background: var(--bad-bg);
+  color: var(--bad);
+  font-weight: 700;
+}
+
+.mark.missed {
+  background: var(--miss-bg);
+}
+
+.mark.extra {
+  background: var(--extra-bg);
+}
+
+.legend .mark {
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.weak {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.25rem 1rem;
+}
+
+.weak .char {
+  display: inline-block;
+  min-width: 1.5rem;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+footer {
+  margin-top: 1.5rem;
+  text-align: center;
 }
