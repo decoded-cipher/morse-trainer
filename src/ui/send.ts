@@ -1,30 +1,20 @@
-import { Sidetone } from '../audio/sidetone';
-import { KeyingDecoder, type KeyedPart } from '../keying/decoder';
-import { IambicKeyer, type IambicMode, type Paddle } from '../keying/iambic';
-import { timingFor } from '../morse/timing';
+import type { KeyedPart } from '../keying/decoder';
 import { CHAR_SETS, charSetById } from '../practice/charsets';
 import { randomGroups } from '../practice/generate';
 import { compare } from '../scoring/compare';
 import type { Settings } from '../state/settings';
 import { loadJson, saveJson } from '../state/storage';
 import { $, escapeHtml } from './dom';
+import { createKeyInput, KEY_HELP } from './key-input';
 import type { Screen } from './screen';
 
-type KeyType = 'straight' | 'iambic';
-
 interface SendOptions {
-  keyType: KeyType;
-  iambicMode: IambicMode;
-  swapPaddles: boolean;
   target: 'free' | string;
 }
 
 const OPTIONS_KEY = 'morse-trainer:send';
-const DEFAULT_OPTIONS: SendOptions = { keyType: 'straight', iambicMode: 'B', swapPaddles: false, target: 'letters' };
+const DEFAULT_OPTIONS: SendOptions = { target: 'letters' };
 const STRIP_LENGTH = 40;
-
-const DIT_KEYS = new Set(['BracketLeft', 'KeyZ', 'ArrowLeft', 'ControlLeft']);
-const DAH_KEYS = new Set(['BracketRight', 'KeyX', 'ArrowRight', 'ControlRight']);
 
 /** How far off ideal a tone or gap is, as a CSS class. */
 function accuracyClass(part: KeyedPart): string {
@@ -52,37 +42,18 @@ function describePart(part: KeyedPart): string {
  */
 export function mountSend(root: HTMLElement, settings: Settings): Screen {
   let options = loadJson(OPTIONS_KEY, DEFAULT_OPTIONS);
-  let timing = timingFor(settings.charWpm, settings.effectiveWpm);
-  const sidetone = new Sidetone(settings.frequency, settings.volume);
 
   let decoded = '';
   let target = '';
   let parts: KeyedPart[] = [];
-  let straightDown = false;
 
   root.innerHTML = `
     <section class="card">
       <h2>Send</h2>
-      <p class="muted">Key with the spacebar, or press and hold the big key. With paddles, use
-        <kbd>Z</kbd>/<kbd>X</kbd>, <kbd>[</kbd>/<kbd>]</kbd>, the arrow keys or the two on-screen paddles.
-        The decoder reads you like a listener would, so clean timing means clean copy.</p>
+      <p class="muted small">${KEY_HELP} The decoder reads you like a listener would, so clean timing means clean copy.</p>
 
       <div class="row">
-        <label class="field">Key
-          <select data-role="key-type">
-            <option value="straight">Straight key</option>
-            <option value="iambic">Iambic paddles</option>
-          </select>
-        </label>
-        <label class="field" data-show="iambic">Mode
-          <select data-role="iambic-mode">
-            <option value="A">Iambic A</option>
-            <option value="B">Iambic B</option>
-          </select>
-        </label>
-        <label class="field check" data-show="iambic">
-          <span><input type="checkbox" data-role="swap" /> Swap paddles</span>
-        </label>
+        <div class="row inline" data-role="key-controls"></div>
         <label class="field">Practise
           <select data-role="target">
             <option value="free">Free keying</option>
@@ -100,13 +71,7 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
         </div>
       </div>
 
-      <div class="key-area">
-        <button type="button" class="key" data-role="straight-key" data-show="straight" aria-label="Morse key: press and hold">KEY</button>
-        <div class="paddles" data-show="iambic">
-          <button type="button" class="key paddle" data-paddle="left" aria-label="Left paddle">·</button>
-          <button type="button" class="key paddle" data-paddle="right" aria-label="Right paddle">–</button>
-        </div>
-      </div>
+      <div data-role="key-area"></div>
 
       <div class="decoded-box">
         <span class="muted small">You sent</span>
@@ -130,9 +95,6 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
     </section>
   `;
 
-  const keyTypeSelect = $<HTMLSelectElement>(root, '[data-role="key-type"]');
-  const modeSelect = $<HTMLSelectElement>(root, '[data-role="iambic-mode"]');
-  const swapBox = $<HTMLInputElement>(root, '[data-role="swap"]');
   const targetSelect = $<HTMLSelectElement>(root, '[data-role="target"]');
   const targetBox = $<HTMLDivElement>(root, '[data-role="target-box"]');
   const targetText = $<HTMLParagraphElement>(root, '[data-role="target-text"]');
@@ -142,7 +104,6 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
   const resultBox = $<HTMLDivElement>(root, '[data-role="result"]');
   const strip = $<HTMLDivElement>(root, '[data-role="strip"]');
   const summary = $<HTMLDivElement>(root, '[data-role="timing-summary"]');
-  const straightKey = $<HTMLButtonElement>(root, '[data-role="straight-key"]');
 
   const renderDecoded = () => {
     decodedSpan.textContent = decoded;
@@ -188,7 +149,7 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
     summary.innerHTML = lines.map((line) => `<p>${line}</p>`).join('');
   };
 
-  const decoder = new KeyingDecoder(timing, {
+  const input = createKeyInput($(root, '[data-role="key-controls"]'), $(root, '[data-role="key-area"]'), settings, {
     onChar: (char) => {
       decoded += char;
       renderDecoded();
@@ -202,49 +163,13 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
       if (parts.length > 400) parts = parts.slice(-200);
       renderStrip();
     },
+    onChange: () => renderDecoded(),
   });
-
-  const keyDown = () => {
-    sidetone.on();
-    decoder.keyDown(performance.now());
-    renderDecoded();
-    straightKey.classList.add('down');
-  };
-  const keyUp = () => {
-    sidetone.off();
-    decoder.keyUp(performance.now());
-    renderDecoded();
-    straightKey.classList.remove('down');
-  };
-
-  const keyer = new IambicKeyer({ keyDown, keyUp }, timing.dit, options.iambicMode);
-
-  const ticker = window.setInterval(() => {
-    const before = decoder.pending;
-    decoder.tick(performance.now());
-    if (before !== decoder.pending) renderDecoded();
-  }, 20);
-
-  const paddleFor = (side: 'left' | 'right'): Paddle =>
-    (side === 'left') !== options.swapPaddles ? 'dit' : 'dah';
-
-  const straightPress = (down: boolean) => {
-    if (down === straightDown) return;
-    straightDown = down;
-    if (down) keyDown();
-    else keyUp();
-  };
+  const decoder = input.decoder;
 
   const applyOptions = () => {
     saveJson(OPTIONS_KEY, options);
-    keyTypeSelect.value = options.keyType;
-    modeSelect.value = options.iambicMode;
-    swapBox.checked = options.swapPaddles;
     targetSelect.value = options.target;
-    keyer.mode = options.iambicMode;
-    for (const element of root.querySelectorAll<HTMLElement>('[data-show]')) {
-      element.hidden = element.dataset.show !== options.keyType;
-    }
     targetBox.hidden = options.target === 'free';
   };
 
@@ -263,24 +188,12 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
     renderStrip();
   };
 
-  keyTypeSelect.addEventListener('change', () => {
-    options = { ...options, keyType: keyTypeSelect.value as KeyType };
-    keyer.stop();
-    applyOptions();
-  });
-  modeSelect.addEventListener('change', () => {
-    options = { ...options, iambicMode: modeSelect.value as IambicMode };
-    applyOptions();
-  });
-  swapBox.addEventListener('change', () => {
-    options = { ...options, swapPaddles: swapBox.checked };
-    applyOptions();
-  });
   targetSelect.addEventListener('change', () => {
     options = { ...options, target: targetSelect.value };
     applyOptions();
     newTarget();
     clear();
+    targetSelect.blur();
   });
 
   $<HTMLButtonElement>(root, '[data-role="new-target"]').addEventListener('click', () => {
@@ -305,86 +218,15 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
         .join('')}</p>`;
   });
 
-  // Pointer input: works for mouse, touch and pen. Capturing keeps the key down if the finger slides off.
-  const bindPointer = (element: HTMLElement, onDown: () => void, onUp: () => void) => {
-    element.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      element.setPointerCapture(event.pointerId);
-      void sidetone.prepare();
-      onDown();
-    });
-    const release = () => onUp();
-    element.addEventListener('pointerup', release);
-    element.addEventListener('pointercancel', release);
-    element.addEventListener('contextmenu', (event) => event.preventDefault());
-  };
-  bindPointer(straightKey, () => straightPress(true), () => straightPress(false));
-  for (const paddle of root.querySelectorAll<HTMLButtonElement>('[data-paddle]')) {
-    const side = paddle.dataset.paddle as 'left' | 'right';
-    bindPointer(
-      paddle,
-      () => {
-        paddle.classList.add('down');
-        keyer.press(paddleFor(side), true);
-      },
-      () => {
-        paddle.classList.remove('down');
-        keyer.press(paddleFor(side), false);
-      },
-    );
-  }
-
-  const isTyping = (event: KeyboardEvent) => {
-    const target = event.target as HTMLElement;
-    return target.matches('input:not([type="checkbox"]), textarea, select') && event.code !== 'Space';
-  };
-
-  const onKey = (event: KeyboardEvent) => {
-    if (isTyping(event) || event.altKey || event.metaKey) return;
-    const down = event.type === 'keydown';
-    if (options.keyType === 'straight' && event.code === 'Space') {
-      event.preventDefault();
-      if (down && event.repeat) return;
-      if (down) void sidetone.prepare();
-      straightPress(down);
-      return;
-    }
-    if (options.keyType === 'iambic') {
-      const side = DIT_KEYS.has(event.code) ? 'left' : DAH_KEYS.has(event.code) ? 'right' : undefined;
-      if (!side) return;
-      event.preventDefault();
-      if (down && event.repeat) return;
-      if (down) void sidetone.prepare();
-      keyer.press(paddleFor(side), down);
-    }
-  };
-  window.addEventListener('keydown', onKey);
-  window.addEventListener('keyup', onKey);
-  const onBlur = () => {
-    straightPress(false);
-    keyer.stop();
-  };
-  window.addEventListener('blur', onBlur);
-
   applyOptions();
   newTarget();
   renderDecoded();
   renderStrip();
 
   return {
-    destroy() {
-      window.clearInterval(ticker);
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('keyup', onKey);
-      window.removeEventListener('blur', onBlur);
-      keyer.stop();
-      sidetone.off();
-    },
+    destroy: () => input.destroy(),
     settingsChanged(next) {
-      timing = timingFor(next.charWpm, next.effectiveWpm);
-      decoder.setTiming(timing);
-      keyer.setSpeed(timing.dit);
-      sidetone.configure(next.frequency, next.volume);
+      input.settingsChanged(next);
       renderDecoded();
     },
   };

@@ -452,3 +452,11 @@ kbd {
 .swatch.off {
   background: var(--bad);
 }
+
+.row.inline {
+  margin: 0;
+}
+
+.key-area.disabled .key {
+  opacity: 0.4;
+}
