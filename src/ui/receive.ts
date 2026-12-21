@@ -31,9 +31,10 @@ export function mountReceive(root: HTMLElement, initialSettings: Settings): Scre
   let checked = false;
 
   root.innerHTML = `
-    <section class="card">
+    <div class="screen">
+    <section class="card panel" data-title="Practice">
       <h2>Receive</h2>
-      <p class="muted">Listen, and type what you hear. Don't stop on a character you miss: leave it and keep going, just like in the exam.</p>
+      <p class="muted small">Listen and type what you hear. Skip a character you miss and keep going, as in the exam.</p>
 
       <div class="row">
         <label class="field">Characters
@@ -65,10 +66,11 @@ export function mountReceive(root: HTMLElement, initialSettings: Settings): Scre
       <div data-role="result" class="result" aria-live="polite"></div>
     </section>
 
-    <section class="card">
+    <section class="card panel" data-title="Weak characters">
       <h2>Characters you miss most</h2>
       <div data-role="weak"></div>
     </section>
+    </div>
   `;
 
   const charsetSelect = $<HTMLSelectElement>(root, '[data-role="charset"]');

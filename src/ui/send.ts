@@ -48,9 +48,9 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
   let parts: KeyedPart[] = [];
 
   root.innerHTML = `
-    <section class="card">
-      <h2>Send</h2>
-      <p class="muted small">${KEY_HELP} The decoder reads you like a listener would, so clean timing means clean copy.</p>
+    <div class="screen">
+    <section class="card panel" data-title="Key">
+      <h2>Send <details class="help"><summary aria-label="How to key">?</summary><p>${KEY_HELP} The decoder reads you like a listener would, so clean timing means clean copy.</p></details></h2>
 
       <div class="row">
         <div class="row inline" data-role="key-controls"></div>
@@ -85,7 +85,7 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
       <div data-role="result" class="result" aria-live="polite"></div>
     </section>
 
-    <section class="card">
+    <section class="card panel" data-title="Timing">
       <h2>Your timing</h2>
       <p class="muted small">Your last few characters as a tape, with perfect timing underneath. Tones:
         <span class="swatch ok"></span> close <span class="swatch near"></span> a bit off <span class="swatch off"></span> far off.
@@ -93,6 +93,7 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
       <div class="strip" data-role="strip"></div>
       <div data-role="timing-summary" class="small"></div>
     </section>
+    </div>
   `;
 
   const targetSelect = $<HTMLSelectElement>(root, '[data-role="target"]');

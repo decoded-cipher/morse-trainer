@@ -69,12 +69,13 @@ export function mountExam(root: HTMLElement, initialSettings: Settings): Screen 
     options.style === 'plain' ? timingFor(EXAM_WPM) : timingFor(Math.max(settings.charWpm, EXAM_WPM), EXAM_WPM);
 
   root.innerHTML = `
-    <section class="card" data-role="setup">
+    <div class="screen">
+    <div class="card panel" data-title="Test">
+    <section data-role="setup">
       <h2>Exam simulator</h2>
-      <p class="muted">The General grade Morse test, as the NIAR manual describes it: a plain-language passage of
-        200 characters (figures and punctuation count as two) at <strong>8 words per minute</strong>, about five minutes.
-        You <strong>pass</strong> with 5 errors or fewer, <em>or</em> with any one full minute free of errors.
-        Receiving and sending must both be passed in the same sitting.</p>
+      <p class="muted small">The General grade Morse test (NIAR manual): a 200-character plain-language passage
+        at <strong>8 wpm</strong>, about five minutes. <strong>Pass</strong> with 5 errors or fewer, <em>or</em> one
+        full minute without an error. Receiving and sending must both pass in one sitting.</p>
       <div class="row">
         <label class="field">Sound
           <select data-role="style">
@@ -87,15 +88,17 @@ export function mountExam(root: HTMLElement, initialSettings: Settings): Screen 
         <button type="button" class="primary" data-role="start-receive">Start receiving test</button>
         <button type="button" class="primary" data-role="start-send">Start sending test</button>
       </div>
-      <p class="muted small">The passage may contain . , ; ? - and the break sign, which is sent as -...- and written as =.</p>
+      <p class="muted small">Passages use . , ; ? - and the break sign (-...-), written as =.</p>
     </section>
 
-    <section class="card" data-role="run" hidden></section>
+    <section data-role="run" hidden></section>
+    </div>
 
-    <section class="card">
+    <section class="card panel" data-title="Results">
       <h2>Your results</h2>
       <div data-role="history"></div>
     </section>
+    </div>
   `;
 
   const setup = $<HTMLElement>(root, '[data-role="setup"]');
@@ -276,9 +279,8 @@ export function mountExam(root: HTMLElement, initialSettings: Settings): Screen 
 
     run.innerHTML = `
       <h2>Sending test</h2>
-      <p class="muted small">${KEY_HELP}</p>
-      <p class="muted small">Send the passage at 8 wpm or faster. The clock starts with your first key press.
-        Send the break sign as -...-. Use the speed sliders above to tell the decoder roughly how fast you send.</p>
+      <details class="small"><summary>How this works</summary><p class="muted">${KEY_HELP}</p><p class="muted">Send the passage at 8 wpm or faster. The clock starts with your first key press.
+        Send the break sign as -...-. Set the speed in Settings to roughly how fast you send, so the decoder reads you well.</p></details>
       <div class="row" data-role="key-controls"></div>
       <p class="target-text passage" data-role="passage">${escapeHtml(passage)}</p>
       <div data-role="key-area"></div>
