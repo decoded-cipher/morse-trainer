@@ -7,6 +7,7 @@ import type { Settings } from '../state/settings';
 import { loadJson, saveJson } from '../state/storage';
 import { type CharStats, loadStats, recordRound, saveStats, weakest, weightsFrom } from '../state/stats';
 import { $, escapeHtml } from './dom';
+import type { Screen } from './screen';
 
 interface ReceiveOptions {
   charSet: string;
@@ -21,7 +22,8 @@ const GROUP_SIZE = 5;
  * Receive practice: random five-character groups are played, you type what
  * you hear, then the copy is checked character by character.
  */
-export function mountReceive(root: HTMLElement, getSettings: () => Settings): void {
+export function mountReceive(root: HTMLElement, initialSettings: Settings): Screen {
+  let settings = initialSettings;
   const player = new TonePlayer();
   let options = loadJson(OPTIONS_KEY, DEFAULT_OPTIONS);
   let stats: CharStats = loadStats();
@@ -94,7 +96,6 @@ export function mountReceive(root: HTMLElement, getSettings: () => Settings): vo
   });
 
   const play = async () => {
-    const settings = getSettings();
     const segments = toSegments(sent, timingFor(settings.charWpm, settings.effectiveWpm));
     stopButton.disabled = false;
     try {
@@ -188,4 +189,11 @@ export function mountReceive(root: HTMLElement, getSettings: () => Settings): vo
   });
 
   renderWeak();
+
+  return {
+    destroy: () => player.stop(),
+    settingsChanged: (next) => {
+      settings = next;
+    },
+  };
 }
