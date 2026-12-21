@@ -6,6 +6,8 @@ import { compare, missedChars } from '../scoring/compare';
 import type { Settings } from '../state/settings';
 import { loadJson, saveJson } from '../state/storage';
 import { type CharStats, loadStats, recordRound, saveStats, weakest, weightsFrom } from '../state/stats';
+import { courseById } from '../game/courses';
+import { Progress, type ProgressState, START_COUNT } from '../game/progress';
 import { playRight, playWrong } from '../game/sounds';
 import { $, escapeHtml } from './dom';
 import type { Screen } from './screen';
@@ -23,6 +25,15 @@ const GROUP_SIZE = 5;
  * Receive practice: random five-character groups are played, you type what
  * you hear, then the copy is checked character by character.
  */
+/** Letters in play in Learn's "hear it" game (falling back to "key it"), so Receive can practise just those. */
+function learnedLetters(): string {
+  for (const mode of ['hear', 'key']) {
+    const state = loadJson<Partial<ProgressState>>(`morse-trainer:learn:letters:${mode}`, {});
+    if (state.inPlay) return new Progress(courseById('letters').items, state).playing.join('');
+  }
+  return courseById('letters').items.slice(0, START_COUNT).join('');
+}
+
 export function mountReceive(root: HTMLElement, initialSettings: Settings): Screen {
   let settings = initialSettings;
   const player = new TonePlayer();
@@ -40,6 +51,7 @@ export function mountReceive(root: HTMLElement, initialSettings: Settings): Scre
       <div class="row">
         <label class="field">Characters
           <select data-role="charset">
+            <option value="learned">Letters from Learn so far</option>
             ${CHAR_SETS.map((set) => `<option value="${set.id}">${escapeHtml(set.label)}</option>`).join('')}
           </select>
         </label>
@@ -84,7 +96,7 @@ export function mountReceive(root: HTMLElement, initialSettings: Settings): Scre
   const resultBox = $<HTMLDivElement>(root, '[data-role="result"]');
   const weakBox = $<HTMLDivElement>(root, '[data-role="weak"]');
 
-  charsetSelect.value = charSetById(options.charSet).id;
+  charsetSelect.value = options.charSet === 'learned' ? 'learned' : charSetById(options.charSet).id;
   groupsInput.value = String(options.groups);
 
   const saveOptions = () => {
@@ -131,7 +143,7 @@ export function mountReceive(root: HTMLElement, initialSettings: Settings): Scre
 
   startButton.addEventListener('click', () => {
     saveOptions();
-    sent = randomGroups(charSetById(options.charSet).chars, {
+    sent = randomGroups(options.charSet === 'learned' ? learnedLetters() : charSetById(options.charSet).chars, {
       count: options.groups,
       size: GROUP_SIZE,
       weights: weightsFrom(stats),
