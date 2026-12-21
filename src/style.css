@@ -1221,3 +1221,40 @@ textarea.morse-text {
 .dotdash .key.down .dash {
   background: var(--accent-fg);
 }
+
+/* Q code game */
+.light.q {
+  min-width: 1.9rem;
+  font-size: 0.72rem;
+}
+
+.q-prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin: 0.3rem 0;
+}
+
+.q-code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--accent);
+  min-width: 6rem;
+}
+
+.q-code.hidden-code {
+  color: var(--muted);
+}
+
+.feedback-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.reveal p {
+  margin: 0.15rem 0;
+}

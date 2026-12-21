@@ -57,3 +57,10 @@ export function qCodeForms(code: QCode): QCodeForm[] {
 }
 
 export const ALL_FORMS: readonly QCodeForm[] = Q_CODES.flatMap(qCodeForms);
+
+/** Q codes in the order they are introduced: the ones heard most on the air first. */
+export const Q_ORDER: readonly string[] = [
+  'QRZ', 'QTH', 'QSL', 'QRM', 'QRN', 'QRS', 'QRT', 'QRV', 'QSB', 'QSY', 'QRL', 'QRX', 'QRK', 'QSA', 'QSO',
+  'QRA', 'QRU', 'QRO', 'QSV', 'QTR', 'QRG', 'QRH', 'QRI', 'QSZ', 'QTC', 'QSX', 'QSU', 'QSW', 'QRW', 'QUM',
+];
+

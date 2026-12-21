@@ -1,7 +1,9 @@
 import { TonePlayer } from '../audio/tone';
 import { timingFor, toSegments } from '../morse/timing';
 import { randomCallsign } from '../practice/callsigns';
-import { ALL_FORMS, type QCodeForm } from '../practice/qcodes';
+import { Progress, type ProgressState } from '../game/progress';
+import { playRight, playUnlock, playWrong } from '../game/sounds';
+import { ALL_FORMS, Q_CODES, Q_ORDER, type QCodeForm, qCodeForms } from '../practice/qcodes';
 import { randomQso, type QsoLine } from '../practice/qso';
 import { compare, normalizeCopy } from '../scoring/compare';
 import type { Settings } from '../state/settings';
@@ -32,8 +34,12 @@ function shuffle<T>(list: T[]): T[] {
   return out;
 }
 
-function pickForm(): QCodeForm {
-  return ALL_FORMS[Math.floor(Math.random() * ALL_FORMS.length)];
+const qProgressKey = (mode: QMode) => `morse-trainer:qcodes:${mode}`;
+
+function formFor(code: string): QCodeForm {
+  const entry = Q_CODES.find((q) => q.code === code) ?? Q_CODES[0];
+  const forms = qCodeForms(entry);
+  return forms[Math.floor(Math.random() * forms.length)];
 }
 
 /**
@@ -54,16 +60,16 @@ export function mountDrills(root: HTMLElement, initialSettings: Settings): Scree
   root.innerHTML = `
     <div class="screen">
       <section class="card panel" data-title="Q codes">
-        <h2>Q codes</h2>
-        <div class="row">
-          <label class="field">Practise
-            <select data-role="q-mode">
-              <option value="hear">Hear the code, pick its meaning</option>
-              <option value="type">Read the meaning, type the code</option>
-            </select>
-          </label>
+        <div class="learn-top">
+          <h2>Q codes <details class="help"><summary aria-label="About Q codes">?</summary><p>With <strong>?</strong> a Q code asks; without, it answers. QRS? = "shall I send slower?"; QRS = "send slower".
+            You start with three codes; a new one joins once the newest is learned and you get three in a row. The code is shown until you learn it, then it's sound only.</p></details></h2>
+          <select data-role="q-mode" aria-label="How to practise">
+            <option value="hear">Hear it, pick the meaning</option>
+            <option value="type">Read the meaning, type it</option>
+          </select>
         </div>
-        <p class="muted small">With <strong>?</strong> a Q code asks; without, it answers or advises. QRS? means "shall I send slower?"; QRS means "send slower".</p>
+        <div class="lights" data-role="q-lights" aria-label="Q code progress"></div>
+        <p class="muted small learn-status" data-role="q-status"></p>
         <div data-role="q-body" class="q-body"></div>
         <p class="muted small" data-role="q-score"></p>
       </section>
@@ -99,8 +105,20 @@ export function mountDrills(root: HTMLElement, initialSettings: Settings): Scree
   const qBody = $<HTMLDivElement>(root, '[data-role="q-body"]');
   const qScoreText = $<HTMLParagraphElement>(root, '[data-role="q-score"]');
   let qScore = { right: 0, total: 0 };
-  let form: QCodeForm = pickForm();
+  let qProgress = new Progress(Q_ORDER, loadJson<Partial<ProgressState>>(qProgressKey(options.qMode), {}));
+  let form: QCodeForm = formFor(qProgress.pick());
   let answered = false;
+  const qLights = $<HTMLDivElement>(root, '[data-role="q-lights"]');
+  const qStatus = $<HTMLParagraphElement>(root, '[data-role="q-status"]');
+
+  const renderQLights = () => {
+    const playing = new Set(qProgress.playing);
+    qLights.innerHTML = Q_ORDER.map((code) => {
+      const state = qProgress.isLearned(code) ? 'learned' : playing.has(code) ? 'playing' : 'locked';
+      return `<span class="light q ${state}${code === form.code.code ? ' current' : ''}" title="${code}">${code.slice(1)}</span>`;
+    }).join('');
+    qStatus.textContent = `${qProgress.learnedCount} of ${Q_ORDER.length} learned · ${qProgress.playing.length} in play`;
+  };
 
   const renderQScore = () => {
     qScoreText.textContent = qScore.total ? `${qScore.right}/${qScore.total} right this session` : '';
@@ -113,17 +131,24 @@ export function mountDrills(root: HTMLElement, initialSettings: Settings): Scree
     </div>`;
 
   const nextQ = () => {
-    form = pickForm();
+    form = formFor(qProgress.pick(Math.random, form.code.code));
     answered = false;
+    renderQLights();
+    const learned = qProgress.isLearned(form.code.code);
     if (options.qMode === 'hear') {
-      // Distractors: three other forms, often including this code's other form, which is the common mix-up.
-      const sibling = ALL_FORMS.find((other) => other.code === form.code && other !== form);
-      const others = shuffle(ALL_FORMS.filter((other) => other.code !== form.code)).slice(0, sibling && Math.random() < 0.5 ? 2 : 3);
+      // Distractors: other codes in play first, often including this code's other form (the common mix-up).
+      const sibling = ALL_FORMS.find((other) => other.code === form.code && other.text !== form.text);
+      const inPlay = new Set(qProgress.playing);
+      const candidates = shuffle(ALL_FORMS.filter((other) => other.code !== form.code)).sort(
+        (a, b) => Number(inPlay.has(b.code.code)) - Number(inPlay.has(a.code.code)),
+      );
+      const others = candidates.slice(0, sibling && Math.random() < 0.5 ? 2 : 3);
       const choices = shuffle([form, ...others, ...(others.length === 2 && sibling ? [sibling] : [])]);
       qBody.innerHTML = `
-        <div class="row buttons">
-          <button type="button" class="primary" data-role="q-play">Play code</button>
-          <button type="button" data-role="q-next">Next</button>
+        <div class="q-prompt">
+          <span class="q-code ${learned ? 'hidden-code' : ''}">${learned ? '♪' : escapeHtml(form.text)}</span>
+          <button type="button" class="primary" data-role="q-play">Play again</button>
+          <button type="button" data-role="q-next">Skip</button>
         </div>
         <div class="choices">${choices
           .map((choice) => `<button type="button" class="choice" data-text="${escapeHtml(choice.text)}">${escapeHtml(choice.meaning)}</button>`)
@@ -133,6 +158,7 @@ export function mountDrills(root: HTMLElement, initialSettings: Settings): Scree
     } else {
       qBody.innerHTML = `
         <p class="prompt">${escapeHtml(form.meaning)}</p>
+        ${learned ? '' : `<p class="muted small">Hint: starts with <span class="mono">${escapeHtml(form.code.code.slice(0, 2))}…</span>${form.asked ? ', and it is a question' : ''}</p>`}
         <div class="row">
           <input type="text" class="copy-line" data-role="q-input" placeholder="e.g. QRS?" autocomplete="off" autocapitalize="characters" spellcheck="false" />
           <button type="button" class="primary" data-role="q-submit">Check</button>
@@ -148,11 +174,22 @@ export function mountDrills(root: HTMLElement, initialSettings: Settings): Scree
     answered = true;
     qScore = { right: qScore.right + (correct ? 1 : 0), total: qScore.total + 1 };
     renderQScore();
+    const outcome = qProgress.record(form.code.code, correct);
+    saveJson(qProgressKey(options.qMode), qProgress.state);
+    if (outcome.added) void playUnlock(Math.min(settings.volume, 0.4));
+    else if (correct) void playRight(Math.min(settings.volume, 0.4));
+    else void playWrong(Math.min(settings.volume, 0.4));
+    renderQLights();
     $<HTMLDivElement>(qBody, '[data-role="q-feedback"]').innerHTML = `
-      <p class="${correct ? 'good' : 'bad'}"><strong>${correct ? 'Right' : 'Not quite'}:</strong>
-        it was <span class="mono">${escapeHtml(form.text)}</span>${correct || !given ? '' : `, you gave <span class="mono">${escapeHtml(given)}</span>`}.</p>
-      ${revealHtml(form)}`;
-    if (options.qMode === 'type') void play(form.text);
+      <div class="feedback-row">
+        <p class="${correct ? 'good' : 'bad'}"><strong>${correct ? 'Right' : 'Not quite'}:</strong>
+          <span class="mono">${escapeHtml(form.text)}</span>${correct || !given ? '' : ` (you gave <span class="mono">${escapeHtml(given)}</span>)`}
+          ${outcome.added ? `<br /><strong class="good">New code: ${escapeHtml(outcome.added)}</strong>` : ''}</p>
+        <button type="button" class="primary" data-role="q-next">Next</button>
+      </div>
+      ${correct ? '' : revealHtml(form)}`;
+    $<HTMLButtonElement>(qBody, '[data-role="q-feedback"] [data-role="q-next"]').focus();
+    if (options.qMode === 'type') window.setTimeout(() => void play(form.text), 500);
   };
 
   qBody.addEventListener('click', (event) => {
@@ -182,6 +219,7 @@ export function mountDrills(root: HTMLElement, initialSettings: Settings): Scree
     options = { ...options, qMode: qModeSelect.value as QMode };
     save();
     qModeSelect.blur();
+    qProgress = new Progress(Q_ORDER, loadJson<Partial<ProgressState>>(qProgressKey(options.qMode), {}));
     nextQ();
   });
 
@@ -227,6 +265,7 @@ export function mountDrills(root: HTMLElement, initialSettings: Settings): Scree
     player.stop();
     const result = compare(plainProsigns(current), copyInput.value);
     const perfect = result.errors === 0;
+    void (perfect ? playRight : playWrong)(Math.min(settings.volume, 0.4));
     copyScore = { right: copyScore.right + (perfect ? 1 : 0), total: copyScore.total + 1 };
     copyScoreText.textContent = `${copyScore.right}/${copyScore.total} copied perfectly this session`;
     copyResult.innerHTML = `
@@ -263,7 +302,7 @@ export function mountDrills(root: HTMLElement, initialSettings: Settings): Scree
   });
 
   // Start the Q code panel ready, without playing until asked.
-  form = pickForm();
+  renderQLights();
   if (options.qMode === 'hear') {
     qBody.innerHTML = `<div class="row buttons"><button type="button" class="primary" data-role="q-next">Start</button></div>`;
   } else {
