@@ -2,7 +2,12 @@
   "name": "morse-trainer",
   "version": "0.1.0",
   "private": true,
-  "description": "Morse code trainer for receiving and sending practice, built around the Indian ASOC exam",
+  "description": "A playful Morse code trainer for learning, receiving and sending, with a mock test for the Indian ham radio (ASOC) exam",
+  "homepage": "https://morse.arjunkrishna.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/decoded-cipher/morse-trainer.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
