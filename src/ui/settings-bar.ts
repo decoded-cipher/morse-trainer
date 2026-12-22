@@ -28,7 +28,7 @@ export function mountSettingsBar(root: HTMLElement, initial: Settings, onChange:
         </label>`,
       ).join('')}
     </div>
-    <p class="hint">Overall speed below character speed adds Farnsworth spacing: each character sounds fast, with longer gaps between. The exam runs at 8 wpm overall.</p>
+    <p class="muted small">Overall speed below character speed adds Farnsworth spacing: each character sounds fast, with longer gaps between. The exam runs at 8 wpm overall.</p>
   `;
 
   const render = () => {

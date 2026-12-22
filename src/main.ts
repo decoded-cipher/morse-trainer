@@ -36,7 +36,7 @@ app.innerHTML = `
       ${ROUTES.map((route) => `<a href="#${route.id}" data-route="${route.id}">${route.label}</a>`).join('')}
     </nav>
     <button type="button" class="settings-button" data-role="open-settings" aria-label="Settings">
-      <span data-role="settings-summary"></span> <span aria-hidden="true">⚙</span>
+      <span data-role="settings-summary"></span> <span class="gear" aria-hidden="true">⚙</span>
     </button>
   </header>
   <main data-role="screen"></main>
@@ -59,6 +59,7 @@ const dialog = $<HTMLDialogElement>(app, '[data-role="settings-dialog"]');
 const summary = $<HTMLSpanElement>(app, '[data-role="settings-summary"]');
 let settings = loadSettings();
 let current: Screen | undefined;
+const themeColour = document.querySelector('meta[name="theme-color"]');
 
 const renderSummary = (value: Settings) => {
   summary.textContent =
@@ -89,6 +90,9 @@ function show(): void {
     else link.removeAttribute('aria-current');
   }
   document.title = `${route.label} · Morse Trainer`;
+  // Each section has its own colour; the browser bar follows it.
+  document.body.dataset.route = route.id;
+  themeColour?.setAttribute('content', getComputedStyle(document.body).getPropertyValue('--theme').trim());
 }
 
 window.addEventListener('hashchange', show);
