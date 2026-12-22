@@ -1,6 +1,7 @@
 import './style.css';
 import { loadSettings, type Settings } from './state/settings';
 import { $ } from './ui/dom';
+import { enhanceSelects } from './ui/dropdown';
 import { mountDrills } from './ui/drills';
 import { mountExam } from './ui/exam';
 import { mountLearn } from './ui/learn';
@@ -53,6 +54,7 @@ app.innerHTML = `
 `;
 
 const screenRoot = $<HTMLElement>(app, '[data-role="screen"]');
+enhanceSelects(app);
 const dialog = $<HTMLDialogElement>(app, '[data-role="settings-dialog"]');
 const summary = $<HTMLSpanElement>(app, '[data-role="settings-summary"]');
 let settings = loadSettings();
