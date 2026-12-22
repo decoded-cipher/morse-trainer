@@ -32,4 +32,4 @@ npm test        # unit tests
 npm run build   # type check and build into dist/
 ```
 
-Pushes to `master` deploy to GitHub Pages (custom domain morse.arjunkrishna.dev) through `.github/workflows/pages.yml`. The original converter from 2022 is kept in the [v0-legacy release](https://github.com/decoded-cipher/morse-trainer/releases/tag/v0-legacy).
+Pushes to `master` deploy to GitHub Pages (custom domain morse.arjunkrishna.dev) through `.github/workflows/pages.yml`.
