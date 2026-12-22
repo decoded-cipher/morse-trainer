@@ -6,6 +6,7 @@ import { charStartTimes, errorTimes, judge, longestCleanStretch, textDuration, t
 import type { Settings } from '../state/settings';
 import { loadJson, saveJson } from '../state/storage';
 import { $, escapeHtml } from './dom';
+import { burst, showDecoded } from './fx';
 import { createKeyInput, KEY_HELP, type KeyInput } from './key-input';
 import type { Screen } from './screen';
 
@@ -192,6 +193,8 @@ export function mountExam(root: HTMLElement, initialSettings: Settings): Screen 
   `;
 
   const bindResultButtons = (kind: TestKind) => {
+    const verdict = run.querySelector('.verdict.pass');
+    if (verdict) burst(verdict, 28);
     $<HTMLButtonElement>(run, '[data-role="again"]').addEventListener('click', () => (kind === 'receive' ? startReceive() : startSend()));
     $<HTMLButtonElement>(run, '[data-role="back"]').addEventListener('click', showSetup);
   };
@@ -210,7 +213,7 @@ export function mountExam(root: HTMLElement, initialSettings: Settings): Screen 
 
     run.innerHTML = `
       <h2>Receiving test</h2>
-      <p class="stage" data-role="stage">Practice piece: about one minute, not marked. Get settled.</p>
+      <p class="exam-stage" data-role="stage">Practice piece: about one minute, not marked. Get settled.</p>
       <p class="clock" data-role="clock"></p>
       <label class="field copy">Your copy
         <textarea data-role="copy" rows="7" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea>
@@ -301,7 +304,7 @@ export function mountExam(root: HTMLElement, initialSettings: Settings): Screen 
     $<HTMLButtonElement>(run, '[data-role="cancel"]').addEventListener('click', showSetup);
 
     const render = () => {
-      decodedSpan.textContent = decoded;
+      showDecoded(decodedSpan, decoded);
       pendingSpan.textContent = keyInput?.decoder.pending ?? '';
     };
 

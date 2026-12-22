@@ -9,6 +9,7 @@ import { type CharStats, loadStats, recordRound, saveStats, weakest, weightsFrom
 import { courseById } from '../game/courses';
 import { Progress, type ProgressState, START_COUNT } from '../game/progress';
 import { $, escapeHtml } from './dom';
+import { burst, ON_AIR } from './fx';
 import type { Screen } from './screen';
 
 interface ReceiveOptions {
@@ -44,7 +45,7 @@ export function mountReceive(root: HTMLElement, initialSettings: Settings): Scre
   root.innerHTML = `
     <div class="screen">
     <section class="card panel" data-title="Practice">
-      <h2>Receive</h2>
+      <h2>Receive ${ON_AIR}</h2>
       <p class="muted small">Listen and type what you hear. Skip a character you miss and keep going, as in the exam.</p>
 
       <div class="row">
@@ -94,6 +95,7 @@ export function mountReceive(root: HTMLElement, initialSettings: Settings): Scre
   const copyArea = $<HTMLTextAreaElement>(root, '[data-role="copy"]');
   const resultBox = $<HTMLDivElement>(root, '[data-role="result"]');
   const weakBox = $<HTMLDivElement>(root, '[data-role="weak"]');
+  const panel = $<HTMLElement>(root, '.panel');
 
   charsetSelect.value = options.charSet === 'learned' ? 'learned' : charSetById(options.charSet).id;
   groupsInput.value = String(options.groups);
@@ -112,10 +114,12 @@ export function mountReceive(root: HTMLElement, initialSettings: Settings): Scre
   const play = async () => {
     const segments = toSegments(sent, timingFor(settings.charWpm, settings.effectiveWpm));
     stopButton.disabled = false;
+    panel.classList.add('playing');
     try {
       await player.play(segments, { frequency: settings.frequency, volume: settings.volume });
     } finally {
       stopButton.disabled = !player.playing;
+      panel.classList.toggle('playing', player.playing);
     }
   };
 
@@ -161,6 +165,7 @@ export function mountReceive(root: HTMLElement, initialSettings: Settings): Scre
   stopButton.addEventListener('click', () => {
     player.stop();
     stopButton.disabled = true;
+    panel.classList.remove('playing');
   });
 
   const check = () => {
@@ -191,6 +196,8 @@ export function mountReceive(root: HTMLElement, initialSettings: Settings): Scre
       </p>
     `;
     checkButton.disabled = true;
+    panel.classList.remove('playing');
+    if (result.total && !result.errors) burst($(resultBox, '.score strong'), 24);
     renderWeak();
   };
 

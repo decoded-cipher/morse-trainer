@@ -4,6 +4,7 @@ import { timingFor, toSegments } from '../morse/timing';
 import { CHAR_TO_CODE, PROSIGNS } from '../morse/table';
 import type { Settings } from '../state/settings';
 import { $, escapeHtml } from './dom';
+import { replay } from './fx';
 import type { Screen } from './screen';
 
 function codeHtml(code: string): string {
@@ -105,7 +106,10 @@ export function mountReference(root: HTMLElement, initialSettings: Settings): Sc
   });
   root.addEventListener('click', (event) => {
     const item = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-play]');
-    if (item?.dataset.play) void play(item.dataset.play, true);
+    if (!item?.dataset.play) return;
+    root.querySelectorAll('.chart-item.ping').forEach((other) => other.classList.remove('ping'));
+    replay(item, 'ping');
+    void play(item.dataset.play, true).finally(() => item.classList.remove('ping'));
   });
 
   return {

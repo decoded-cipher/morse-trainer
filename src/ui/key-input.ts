@@ -73,6 +73,7 @@ export function createKeyInput(
     <button type="button" class="small-button" data-role="midi" title="Use a MIDI keyer adapter">Connect MIDI</button>
   `;
   keyArea.innerHTML = `
+    <span class="lamp" aria-hidden="true"></span>
     <button type="button" class="key" data-role="straight-key" data-show="straight" aria-label="Morse key: press and hold">KEY</button>
     <div class="paddles" data-show="iambic">
       <button type="button" class="key paddle" data-paddle="left" aria-label="Left paddle">·</button>
@@ -85,6 +86,7 @@ export function createKeyInput(
   const modeSelect = $<HTMLSelectElement>(controls, '[data-role="iambic-mode"]');
   const swapBox = $<HTMLInputElement>(controls, '[data-role="swap"]');
   const straightKey = $<HTMLButtonElement>(keyArea, '[data-role="straight-key"]');
+  const lamp = $<HTMLSpanElement>(keyArea, '.lamp');
 
   const decoder = new KeyingDecoder(timing, events);
 
@@ -92,12 +94,14 @@ export function createKeyInput(
     sidetone.on();
     decoder.keyDown(performance.now());
     straightKey.classList.add('down');
+    lamp.classList.add('on');
     events.onChange?.();
   };
   const keyUp = () => {
     sidetone.off();
     decoder.keyUp(performance.now());
     straightKey.classList.remove('down');
+    lamp.classList.remove('on');
     events.onChange?.();
   };
 

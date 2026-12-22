@@ -8,6 +8,7 @@ import { compare, normalizeCopy } from '../scoring/compare';
 import type { Settings } from '../state/settings';
 import { loadJson, saveJson } from '../state/storage';
 import { $, escapeHtml } from './dom';
+import { burst, replay } from './fx';
 import type { Screen } from './screen';
 
 type QMode = 'hear' | 'type';
@@ -185,6 +186,9 @@ export function mountDrills(root: HTMLElement, initialSettings: Settings): Scree
       </div>
       ${correct ? '' : revealHtml(form)}`;
     $<HTMLButtonElement>(qBody, '[data-role="q-feedback"] [data-role="q-next"]').focus();
+    const verdict = $<HTMLElement>(qBody, '.feedback-row strong');
+    if (correct) burst(verdict, outcome.added || outcome.learned ? 26 : 12);
+    else replay(qBody.querySelector('[data-role="q-input"]') ?? verdict, 'shake');
     if (options.qMode === 'type') window.setTimeout(() => void play(form.text), 500);
   };
 
@@ -271,6 +275,7 @@ export function mountDrills(root: HTMLElement, initialSettings: Settings): Scree
         )
         .join('')}</p>
       ${line ? `<p class="muted small">${escapeHtml(line.meaning)}</p>` : ''}`;
+    if (perfect) burst($(copyResult, 'strong'), 18);
   };
 
   copyModeSelect.value = options.copyMode;

@@ -5,6 +5,7 @@ import { compare } from '../scoring/compare';
 import type { Settings } from '../state/settings';
 import { loadJson, saveJson } from '../state/storage';
 import { $, escapeHtml } from './dom';
+import { burst, showDecoded } from './fx';
 import { createKeyInput, KEY_HELP } from './key-input';
 import type { Screen } from './screen';
 
@@ -107,7 +108,7 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
   const summary = $<HTMLDivElement>(root, '[data-role="timing-summary"]');
 
   const renderDecoded = () => {
-    decodedSpan.textContent = decoded;
+    showDecoded(decodedSpan, decoded);
     pendingSpan.textContent = decoder.pending;
     speedSpan.textContent = `Your speed: about ${Math.round(1200 / decoder.measuredDitMs)} wpm`;
   };
@@ -217,6 +218,7 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
               : `<span class="mark ${mark.kind}" title="${mark.kind === 'wrong' ? `Decoded as ${escapeHtml(mark.copied)}` : 'Not sent'}">${escapeHtml(mark.sent)}</span>`,
         )
         .join('')}</p>`;
+    if (result.total && !result.errors) burst($(resultBox, '.score strong'), 24);
   });
 
   applyOptions();

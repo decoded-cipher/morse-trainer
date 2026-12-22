@@ -6,6 +6,7 @@ import { timingFor, toSegments } from '../morse/timing';
 import type { Settings } from '../state/settings';
 import { loadJson, saveJson } from '../state/storage';
 import { $, escapeHtml } from './dom';
+import { burst, replay } from './fx';
 import type { Screen } from './screen';
 
 type Mode = 'key' | 'hear';
@@ -103,16 +104,24 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
   const save = () => saveJson(progressKey(options.course, options.mode), progress.state);
 
   const loadProgress = () => {
+    lightStates = new Map();
     progress = new Progress(course().items, loadJson<Partial<ProgressState>>(progressKey(options.course, options.mode), {}));
   };
 
+  /** Each light's last state, so a light that just changed can pop. */
+  let lightStates = new Map<string, string>();
+
   const renderLights = () => {
     const playing = new Set(progress.playing);
+    const before = lightStates;
+    lightStates = new Map();
     lights.innerHTML = course()
       .items.map((item) => {
         const state = progress.isLearned(item) ? 'learned' : playing.has(item) ? 'playing' : 'locked';
+        lightStates.set(item, state);
         const current = item === target() ? ' current' : '';
-        return `<span class="light ${state}${current}" title="${escapeHtml(label(item))}: ${state === 'locked' ? 'not yet' : state}">${escapeHtml(label(item))}</span>`;
+        const just = before.has(item) && before.get(item) !== state ? ' just' : '';
+        return `<span class="light ${state}${current}${just}" title="${escapeHtml(label(item))}: ${state === 'locked' ? 'not yet' : state}">${escapeHtml(label(item))}</span>`;
       })
       .join('');
     status.textContent = progress.complete
@@ -169,13 +178,13 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
 
   const flash = (kind: 'right' | 'wrong') => {
     stage.classList.remove('right', 'wrong');
-    void stage.offsetWidth;
-    stage.classList.add(kind);
+    replay(stage, kind);
   };
 
   const showToast = (html: string) => {
     toast.innerHTML = html;
     toast.classList.add('show');
+    burst(toast, 22);
     window.setTimeout(() => toast.classList.remove('show'), 2200);
   };
 
