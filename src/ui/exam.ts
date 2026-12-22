@@ -114,7 +114,7 @@ export function mountExam(root: HTMLElement, initialSettings: Settings): Screen 
 
   const renderHistory = () => {
     if (history.length === 0) {
-      historyBox.innerHTML = '<p class="muted">No tests yet. Your results will be listed here.</p>';
+      historyBox.innerHTML = '<p class="empty">No tests yet. Your results will be listed here.</p>';
       return;
     }
     const recent = history.slice(-20).reverse();

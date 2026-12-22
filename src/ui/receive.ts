@@ -134,7 +134,7 @@ export function mountReceive(root: HTMLElement, initialSettings: Settings): Scre
           .join('')}</ul>
          <p class="muted small">These come up more often until you get them right.
            <button type="button" class="link" data-role="reset-stats">Reset</button></p>`
-      : '<p class="muted">Nothing yet. Characters you miss will show up here.</p>';
+      : '<p class="empty">Nothing yet. Characters you miss will show up here.</p>';
   };
 
   weakBox.addEventListener('click', (event) => {

@@ -130,7 +130,7 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
     strip.innerHTML = recent.length
       ? `<div class="tape-label muted small">You</div><div class="tape">${row(false)}</div>
          <div class="tape-label muted small">Ideal</div><div class="tape">${row(true)}</div>`
-      : '<p class="muted small">Start keying to see your timing.</p>';
+      : '<p class="empty">Start keying to see your timing.</p>';
     strip.querySelectorAll('.tape').forEach((tape) => (tape.scrollLeft = tape.scrollWidth));
 
     const dits = parts.filter((part) => part.kind === 'dit');
