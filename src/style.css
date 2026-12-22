@@ -2333,3 +2333,134 @@ dialog {
 .panel .row.buttons > button {
   white-space: nowrap;
 }
+
+/* One spacing scale: blocks in a panel or dialog sit an even gap apart. */
+:root {
+  --gap-s: 0.45rem;
+  --gap: 0.8rem;
+  --gap-l: 1.2rem;
+}
+
+.panel,
+[data-role='setup'],
+[data-role='run'],
+.q-body,
+.dialog-body,
+.dialog-body [data-pane],
+.keys-panel,
+[data-role='rows'],
+.reset-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.panel > *,
+[data-role='setup'] > *,
+[data-role='run'] > *,
+.q-body > *,
+.dialog-body > *,
+.dialog-body [data-pane] > *,
+.keys-panel > *,
+.reset-panel > *,
+.result > *,
+.target > *,
+.decoded-box > * {
+  margin-block: 0;
+}
+
+[data-pane][hidden],
+[data-role='setup'][hidden],
+[data-role='run'][hidden] {
+  display: none !important;
+}
+
+.panel > h2 + p,
+.panel > h2 + .muted {
+  margin-top: calc(var(--gap-s) - var(--gap));
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-s);
+}
+
+.target,
+.decoded-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-s);
+}
+
+.key-area {
+  margin: 0;
+}
+
+.q-prompt {
+  margin: 0;
+}
+
+.dialog-body {
+  gap: var(--gap-l);
+  padding: 1.3rem 1.5rem 1.2rem;
+}
+
+.dialog-body [data-pane] {
+  min-height: 0;
+}
+
+.dialog-body .settings {
+  margin: 0;
+}
+
+.about {
+  padding-top: var(--gap);
+}
+
+.key-row {
+  padding: 0.55rem 0;
+  border-top: 2px dashed var(--sunk);
+}
+
+.key-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+[data-role='rows'] {
+  gap: 0;
+}
+
+.chips {
+  gap: 0.45rem;
+}
+
+.segmented button:focus-visible {
+  outline-offset: -3px;
+}
+
+.card.learn {
+  gap: var(--gap-s);
+}
+
+.card.learn > .lights {
+  margin: 0.3rem 0 0;
+}
+
+@media (max-height: 760px) {
+  .panel,
+  [data-role='setup'],
+  [data-role='run'],
+  .q-body {
+    gap: 0.6rem;
+  }
+}
+
+.chart-screen .panel {
+  gap: 0.4rem;
+}
+
+.chart-screen .panel > h3 {
+  margin-top: 0.3rem;
+}
