@@ -2,6 +2,7 @@ import { Sidetone } from '../audio/sidetone';
 import { type DecoderEvents, KeyingDecoder } from '../keying/decoder';
 import { IambicKeyer, type IambicMode, type Paddle } from '../keying/iambic';
 import { timingFor } from '../morse/timing';
+import { actionFor, getKeys } from '../state/keys';
 import type { Settings } from '../state/settings';
 import { loadJson, saveJson } from '../state/storage';
 import { $ } from './dom';
@@ -17,13 +18,7 @@ export interface KeyOptions {
 const OPTIONS_KEY = 'morse-trainer:key';
 const DEFAULT_KEY_OPTIONS: KeyOptions = { keyType: 'straight', iambicMode: 'B', swapPaddles: false };
 
-const DIT_KEYS = new Set(['BracketLeft', 'KeyZ', 'ArrowLeft', 'ControlLeft']);
-const DAH_KEYS = new Set(['BracketRight', 'KeyX', 'ArrowRight', 'ControlRight']);
 
-export const KEY_HELP = `Straight key: hold the <kbd>Space</kbd> bar, or press and hold the big key.
-  Paddles: <kbd>Z</kbd>/<kbd>X</kbd>, <kbd>[</kbd>/<kbd>]</kbd>, <kbd>←</kbd>/<kbd>→</kbd> or the on-screen paddles.
-  A real key works through a USB adapter that acts as a keyboard, a game controller (first two buttons) or a MIDI device
-  (use <em>Connect MIDI</em>).`;
 
 /** A side of the key: the straight key and the dit paddle are "left". */
 type Side = 'left' | 'right';
@@ -244,7 +239,8 @@ export function createKeyInput(
     const target = event.target as HTMLElement;
     if (target.matches('input:not([type="checkbox"]), textarea') || event.altKey || event.metaKey) return;
     const down = event.type === 'keydown';
-    if (options.keyType === 'straight' && event.code === 'Space') {
+    const action = actionFor(getKeys(), event.code);
+    if (options.keyType === 'straight' && action === 'straight') {
       event.preventDefault();
       if (down && event.repeat) return;
       if (down) void sidetone.prepare();
@@ -252,7 +248,7 @@ export function createKeyInput(
       return;
     }
     if (options.keyType === 'iambic') {
-      const side = DIT_KEYS.has(event.code) ? 'left' : DAH_KEYS.has(event.code) ? 'right' : undefined;
+      const side = action === 'dit' ? 'left' : action === 'dah' ? 'right' : undefined;
       if (!side) return;
       event.preventDefault();
       if (down && event.repeat) return;

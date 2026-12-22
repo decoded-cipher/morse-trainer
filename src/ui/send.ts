@@ -6,7 +6,8 @@ import type { Settings } from '../state/settings';
 import { loadJson, saveJson } from '../state/storage';
 import { $, escapeHtml } from './dom';
 import { burst, showDecoded } from './fx';
-import { createKeyInput, KEY_HELP } from './key-input';
+import { createKeyInput } from './key-input';
+import { keyHelp } from './keys-panel';
 import type { Screen } from './screen';
 
 interface SendOptions {
@@ -51,7 +52,7 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
   root.innerHTML = `
     <div class="screen">
     <section class="card panel" data-title="Key">
-      <h2>Send <details class="help"><summary aria-label="How to key">?</summary><p>${KEY_HELP} The decoder reads you like a listener would, so clean timing means clean copy.</p></details></h2>
+      <h2>Send <details class="help" data-role="help"><summary aria-label="How to key">?</summary><p></p></details></h2>
 
       <div class="row">
         <div class="row inline" data-role="key-controls"></div>
@@ -105,6 +106,11 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
   const speedSpan = $<HTMLSpanElement>(root, '[data-role="speed"]');
   const resultBox = $<HTMLDivElement>(root, '[data-role="result"]');
   const strip = $<HTMLDivElement>(root, '[data-role="strip"]');
+  const help = $<HTMLDetailsElement>(root, '[data-role="help"]');
+  // Built when opened, so it names the keys chosen in Settings.
+  help.addEventListener('toggle', () => {
+    $<HTMLParagraphElement>(help, 'p').innerHTML = `${keyHelp()} The decoder reads you like a listener would, so clean timing means clean copy.`;
+  });
   const summary = $<HTMLDivElement>(root, '[data-role="timing-summary"]');
 
   const renderDecoded = () => {

@@ -7,7 +7,8 @@ import type { Settings } from '../state/settings';
 import { loadJson, saveJson } from '../state/storage';
 import { $, escapeHtml } from './dom';
 import { burst, showDecoded } from './fx';
-import { createKeyInput, KEY_HELP, type KeyInput } from './key-input';
+import { createKeyInput, type KeyInput } from './key-input';
+import { keyHelp } from './keys-panel';
 import type { Screen } from './screen';
 
 type TestKind = 'receive' | 'send';
@@ -283,7 +284,7 @@ export function mountExam(root: HTMLElement, initialSettings: Settings): Screen 
 
     run.innerHTML = `
       <h2>Sending test</h2>
-      <details class="small"><summary>How this works</summary><p class="muted">${KEY_HELP}</p><p class="muted">Send the passage at 8 wpm or faster. The clock starts with your first key press.
+      <details class="small"><summary>How this works</summary><p class="muted">${keyHelp()}</p><p class="muted">Send the passage at 8 wpm or faster. The clock starts with your first key press.
         Send the break sign as -...-. Set the speed in Settings to roughly how fast you send, so the decoder reads you well.</p></details>
       <div class="row" data-role="key-controls"></div>
       <p class="target-text passage" data-role="passage">${escapeHtml(passage)}</p>

@@ -5,8 +5,10 @@ import { codeFor } from '../morse/codec';
 import { timingFor, toSegments } from '../morse/timing';
 import type { Settings } from '../state/settings';
 import { loadJson, saveJson } from '../state/storage';
+import { actionFor, getKeys } from '../state/keys';
 import { $, escapeHtml } from './dom';
 import { burst, replay } from './fx';
+import { dotDashHint, KEYS_CHANGED } from './keys-panel';
 import type { Screen } from './screen';
 
 type Mode = 'key' | 'hear';
@@ -19,8 +21,6 @@ interface LearnOptions {
 const OPTIONS_KEY = 'morse-trainer:learn-options';
 const progressKey = (course: string, mode: Mode) => `morse-trainer:learn:${course}:${mode}`;
 
-const DIT_CODES = new Set(['Period', 'NumpadDecimal', 'KeyZ', 'BracketLeft', 'ArrowLeft']);
-const DAH_CODES = new Set(['Minus', 'NumpadSubtract', 'KeyX', 'BracketRight', 'ArrowRight']);
 
 function codeHtml(code: string, typed = ''): string {
   return [...code]
@@ -165,7 +165,7 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
           <button type="button" class="key" data-element="." aria-label="Dot"><span class="code big-code"><span class="dot"></span></span></button>
           <button type="button" class="key" data-element="-" aria-label="Dash"><span class="code big-code"><span class="dash"></span></span></button>
         </div>
-        <p class="muted small center">Keys: <kbd>.</kbd> and <kbd>-</kbd>, or <kbd>Z</kbd> and <kbd>X</kbd>, or <kbd>←</kbd> and <kbd>→</kbd></p>`;
+        <p class="muted small center">${dotDashHint()}</p>`;
     } else {
       inputBox.innerHTML = `
         <div class="letter-keys">${progress.playing
@@ -294,7 +294,8 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     if ((event.target as HTMLElement).matches('input, textarea, select')) return;
     if (options.mode === 'key') {
-      const element = DIT_CODES.has(event.code) || event.key === '.' ? '.' : DAH_CODES.has(event.code) || event.key === '-' ? '-' : undefined;
+      const action = actionFor(getKeys(), event.code);
+      const element = action === 'dit' ? '.' : action === 'dah' ? '-' : undefined;
       if (!element) return;
       event.preventDefault();
       keyElement(element);
@@ -309,6 +310,10 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
     }
   };
   window.addEventListener('keydown', onKey);
+  const onKeysChanged = () => {
+    if (options.mode === 'key') renderInput();
+  };
+  window.addEventListener(KEYS_CHANGED, onKeysChanged);
 
   const setMode = () => {
     for (const button of root.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
@@ -341,6 +346,7 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
     destroy: () => {
       player.stop();
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener(KEYS_CHANGED, onKeysChanged);
     },
     settingsChanged: (next) => {
       settings = next;
