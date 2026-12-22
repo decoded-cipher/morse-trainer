@@ -2053,3 +2053,174 @@ p:empty {
   display: flex;
   flex-direction: column;
 }
+
+/* Settings: Sound, Keys and Progress tabs */
+dialog {
+  max-height: calc(100dvh - 2rem);
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.card .dialog-tabs,
+.dialog-tabs {
+  align-self: flex-start;
+  background: var(--sunk);
+}
+
+.dialog-tabs button,
+.card .dialog-tabs button {
+  color: var(--ink);
+}
+
+.dialog-tabs button[aria-checked='true'],
+.card .dialog-tabs button[aria-checked='true'] {
+  background: var(--theme);
+  color: #fff;
+}
+
+.dialog-body [data-pane] {
+  min-height: 17rem;
+  animation: pop-in 260ms var(--bounce);
+}
+
+.dialog-body .settings {
+  margin-top: 0.2rem;
+}
+
+.keys-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.key-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.key-row-label {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.15rem 0.2rem 0.15rem 0.5rem;
+  background: var(--sunk);
+  border-radius: 999px;
+  animation: pop-in 260ms var(--bounce);
+}
+
+.chip kbd {
+  background: none;
+  box-shadow: none;
+  font-size: 0.9rem;
+  padding: 0;
+}
+
+dialog button.chip-remove {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  line-height: 1;
+}
+
+dialog button.chip-remove:hover {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+dialog button.add-key {
+  padding: 0.25rem 0.8rem;
+  font-size: 0.85rem;
+  background: #fff;
+  border: 2px dashed var(--theme);
+  box-shadow: none;
+  color: var(--theme-dark);
+}
+
+dialog button.add-key.listening {
+  background: var(--theme);
+  color: #fff;
+  border-style: solid;
+  animation: pulse 900ms ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+dialog button {
+  background: var(--sunk);
+  box-shadow: 0 4px 0 #e0d3c3;
+}
+
+dialog .dialog-head .close {
+  background: #fff;
+}
+
+.reset-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.reset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.45rem 0.5rem 0.45rem 0.9rem;
+  background: var(--sunk);
+  border-radius: 1rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.reset-row button {
+  flex: none;
+  background: #fff;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.9rem;
+}
+
+.reset-row button.armed,
+.reset-row.danger button.armed {
+  background: var(--bad);
+  color: #fff;
+  box-shadow: 0 4px 0 #a9241b;
+  animation: shake 400ms;
+}
+
+.reset-row.danger {
+  background: var(--bad-bg);
+}
+
+.reset-row.danger button {
+  color: var(--bad);
+}
+
+.reset-row.done span::after {
+  content: ' · ' attr(data-done);
+  color: var(--good);
+  font-weight: 800;
+}

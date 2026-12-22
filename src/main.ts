@@ -4,10 +4,12 @@ import { $ } from './ui/dom';
 import { enhanceSelects } from './ui/dropdown';
 import { mountDrills } from './ui/drills';
 import { mountExam } from './ui/exam';
+import { mountKeysPanel } from './ui/keys-panel';
 import { mountLearn } from './ui/learn';
 import { setupPanels } from './ui/panels';
 import { mountReceive } from './ui/receive';
 import { mountReference } from './ui/reference';
+import { mountResetPanel } from './ui/reset-panel';
 import type { MountScreen, Screen } from './ui/screen';
 import { mountSend } from './ui/send';
 import { mountSettingsBar } from './ui/settings-bar';
@@ -48,9 +50,16 @@ app.innerHTML = `
         <h2>Settings</h2>
         <button type="submit" class="close" aria-label="Close">✕</button>
       </div>
-      <div data-role="settings"></div>
-      <p class="muted small about">Practice for the Indian ASOC amateur radio exam. Settings and progress stay in this browser.
-        The original converter lives in the <a href="https://github.com/decoded-cipher/morse-trainer/releases/tag/v0-legacy">v0-legacy release</a>.</p>
+      <div class="segmented dialog-tabs" role="tablist" aria-label="Settings sections">
+        <button type="button" role="tab" data-tab="sound" aria-checked="true">Sound</button>
+        <button type="button" role="tab" data-tab="keys" aria-checked="false">Keys</button>
+        <button type="button" role="tab" data-tab="progress" aria-checked="false">Progress</button>
+      </div>
+      <div data-pane="sound"><div data-role="settings"></div></div>
+      <div data-pane="keys" hidden></div>
+      <div data-pane="progress" hidden></div>
+      <p class="muted small about">Practice for the Indian ASOC amateur radio exam.
+        <a href="https://github.com/decoded-cipher/morse-trainer">Source on GitHub</a></p>
     </form>
   </dialog>
 `;
@@ -74,6 +83,21 @@ mountSettingsBar($(app, '[data-role="settings"]'), settings, (next) => {
   current?.settingsChanged?.(next);
 });
 renderSummary(settings);
+
+mountKeysPanel($(app, '[data-pane="keys"]'));
+mountResetPanel($(app, '[data-pane="progress"]'), (id) => {
+  if (id === 'all') {
+    location.reload();
+    return;
+  }
+  show();
+});
+
+const showPane = (name: string) => {
+  for (const tab of app.querySelectorAll<HTMLButtonElement>('[data-tab]')) tab.setAttribute('aria-checked', String(tab.dataset.tab === name));
+  for (const pane of app.querySelectorAll<HTMLElement>('[data-pane]')) pane.hidden = pane.dataset.pane !== name;
+};
+app.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((tab) => tab.addEventListener('click', () => showPane(tab.dataset.tab ?? 'sound')));
 
 $<HTMLButtonElement>(app, '[data-role="open-settings"]').addEventListener('click', () => dialog.showModal());
 dialog.addEventListener('click', (event) => {
