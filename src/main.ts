@@ -28,6 +28,8 @@ const ROUTES: Route[] = [
 ];
 
 const app = $<HTMLDivElement>(document, '#app');
+/** The page title from index.html, kept for the first section so search results show it. */
+const HOME_TITLE = document.title;
 
 app.innerHTML = `
   <header class="top">
@@ -89,7 +91,7 @@ function show(): void {
     if (link.dataset.route === route.id) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  document.title = `${route.label} · Morse Trainer`;
+  document.title = route === ROUTES[0] ? HOME_TITLE : `${route.label} · Morse Trainer`;
   // Each section has its own colour; the browser bar follows it.
   document.body.dataset.route = route.id;
   themeColour?.setAttribute('content', getComputedStyle(document.body).getPropertyValue('--theme').trim());

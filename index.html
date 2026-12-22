@@ -2,21 +2,57 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="A playful Morse code trainer for learning, receiving and sending, with a mock test for the Indian ham radio (ASOC) exam." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Morse Trainer · Learn Morse code and practise for the ASOC exam</title>
+    <meta name="description" content="A playful Morse code trainer for learning, receiving and sending, with a mock test for the Indian ham radio (ASOC) exam. Works offline." />
+    <meta name="author" content="Arjun Krishna" />
+    <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://morse.arjunkrishna.dev/" />
+
+    <link rel="icon" href="./favicon.ico" sizes="48x48" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#f04a3e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Morse" />
+    <meta name="application-name" content="Morse Trainer" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Morse Trainer" />
     <meta property="og:title" content="Morse Trainer" />
     <meta property="og:description" content="Learn Morse code one letter at a time, then practise receiving, sending and the ASOC exam." />
     <meta property="og:url" content="https://morse.arjunkrishna.dev/" />
-    <meta property="og:image" content="https://morse.arjunkrishna.dev/icon-512.png" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#f04a3e" />
-    <title>Morse Trainer</title>
+    <meta property="og:image" content="https://morse.arjunkrishna.dev/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Morse Trainer: a big letter A with its dot and dash, and two chunky key buttons" />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Morse Trainer" />
+    <meta name="twitter:description" content="Learn Morse code one letter at a time, then practise receiving, sending and the ASOC exam." />
+    <meta name="twitter:image" content="https://morse.arjunkrishna.dev/og-image.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Morse Trainer",
+        "url": "https://morse.arjunkrishna.dev/",
+        "description": "A playful Morse code trainer for learning, receiving and sending, with a mock test for the Indian ham radio (ASOC) exam.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript and Web Audio",
+        "isAccessibleForFree": true,
+        "inLanguage": "en",
+        "author": { "@type": "Person", "name": "Arjun Krishna" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
+    <noscript>Morse Trainer needs JavaScript to play and check Morse code.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

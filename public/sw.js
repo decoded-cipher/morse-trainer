@@ -1,5 +1,5 @@
 // Offline support: serve from the network when online and keep a copy, fall back to the copy offline.
-const CACHE = 'morse-trainer-v2';
+const CACHE = 'morse-trainer-v3';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(['./', './manifest.webmanifest', './favicon.svg'])));
