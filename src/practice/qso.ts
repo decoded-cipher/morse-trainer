@@ -51,27 +51,3 @@ export function randomQso(random: Random = Math.random): QsoLine[] {
     },
   ];
 }
-
-/** Common CW abbreviations used in contacts, for reference. */
-export const ABBREVIATIONS: Readonly<Record<string, string>> = {
-  CQ: 'calling any station',
-  DE: 'from, this is',
-  K: 'over, go ahead',
-  KN: 'over, named station only',
-  R: 'received',
-  TNX: 'thanks',
-  FER: 'for',
-  UR: 'your',
-  RST: 'readability, strength, tone report',
-  HW: 'how (do you copy)?',
-  FB: 'fine business, excellent',
-  RPRT: 'report',
-  PWR: 'power',
-  ANT: 'antenna',
-  GM: 'good morning',
-  GL: 'good luck',
-  BURO: 'QSL bureau',
-  '73': 'best regards',
-  '<SK>': 'end of contact',
-  '=': 'break between parts',
-};

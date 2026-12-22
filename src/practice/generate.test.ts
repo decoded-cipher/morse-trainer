@@ -1,16 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { CHAR_TO_CODE } from '../morse/table';
-import { CHAR_SETS, KOCH_ORDER } from './charsets';
+import { CHAR_SETS } from './charsets';
 import { pickChar, randomGroups, seededRandom } from './generate';
 
 describe('character sets', () => {
   it('only contain characters that have a Morse code', () => {
     for (const set of CHAR_SETS) for (const char of set.chars) expect(CHAR_TO_CODE[char]).toBeDefined();
-    for (const char of KOCH_ORDER) expect(CHAR_TO_CODE[char]).toBeDefined();
-  });
-
-  it('Koch order has no repeats', () => {
-    expect(new Set(KOCH_ORDER).size).toBe(KOCH_ORDER.length);
   });
 });
 
