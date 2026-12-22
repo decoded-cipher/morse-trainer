@@ -31,7 +31,7 @@ const app = $<HTMLDivElement>(document, '#app');
 
 app.innerHTML = `
   <header class="top">
-    <h1><span class="logo" aria-hidden="true"><span class="code"><span class="dot"></span><span class="dash"></span></span></span> Morse Trainer</h1>
+    <h1><span class="logo" aria-hidden="true"><span class="code"><span class="dot"></span><span class="dash"></span></span></span> <span class="title-text">Morse Trainer</span></h1>
     <nav class="tabs" aria-label="Sections">
       ${ROUTES.map((route) => `<a href="#${route.id}" data-route="${route.id}">${route.label}</a>`).join('')}
     </nav>

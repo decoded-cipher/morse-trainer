@@ -31,7 +31,7 @@ export function mountReference(root: HTMLElement, initialSettings: Settings): Sc
   ];
 
   root.innerHTML = `
-    <div class="screen">
+    <div class="screen chart-screen">
       <section class="card panel" data-title="Converter">
         <h2>Converter</h2>
         <label class="field copy">Text

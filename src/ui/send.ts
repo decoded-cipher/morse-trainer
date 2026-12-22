@@ -55,7 +55,7 @@ export function mountSend(root: HTMLElement, settings: Settings): Screen {
 
       <div class="row">
         <div class="row inline" data-role="key-controls"></div>
-        <label class="field">Practise
+        <label class="field practise">Practise
           <select data-role="target">
             <option value="free">Free keying</option>
             ${CHAR_SETS.map((set) => `<option value="${set.id}">Copy: ${escapeHtml(set.label.toLowerCase())}</option>`).join('')}
