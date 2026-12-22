@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  // Served from https://decoded-cipher.github.io/morse-trainer/
-  base: '/morse-trainer/',
+  // Relative paths, so the same build works at a domain root and under a sub-path.
+  base: './',
 });
