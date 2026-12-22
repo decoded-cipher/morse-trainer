@@ -2,7 +2,6 @@ import { TonePlayer } from '../audio/tone';
 import { timingFor, toSegments } from '../morse/timing';
 import { randomCallsign } from '../practice/callsigns';
 import { Progress, type ProgressState } from '../game/progress';
-import { playRight, playUnlock, playWrong } from '../game/sounds';
 import { ALL_FORMS, Q_CODES, Q_ORDER, type QCodeForm, qCodeForms } from '../practice/qcodes';
 import { randomQso, type QsoLine } from '../practice/qso';
 import { compare, normalizeCopy } from '../scoring/compare';
@@ -176,9 +175,6 @@ export function mountDrills(root: HTMLElement, initialSettings: Settings): Scree
     renderQScore();
     const outcome = qProgress.record(form.code.code, correct);
     saveJson(qProgressKey(options.qMode), qProgress.state);
-    if (outcome.added) void playUnlock(Math.min(settings.volume, 0.4));
-    else if (correct) void playRight(Math.min(settings.volume, 0.4));
-    else void playWrong(Math.min(settings.volume, 0.4));
     renderQLights();
     $<HTMLDivElement>(qBody, '[data-role="q-feedback"]').innerHTML = `
       <div class="feedback-row">
@@ -265,7 +261,6 @@ export function mountDrills(root: HTMLElement, initialSettings: Settings): Scree
     player.stop();
     const result = compare(plainProsigns(current), copyInput.value);
     const perfect = result.errors === 0;
-    void (perfect ? playRight : playWrong)(Math.min(settings.volume, 0.4));
     copyScore = { right: copyScore.right + (perfect ? 1 : 0), total: copyScore.total + 1 };
     copyScoreText.textContent = `${copyScore.right}/${copyScore.total} copied perfectly this session`;
     copyResult.innerHTML = `

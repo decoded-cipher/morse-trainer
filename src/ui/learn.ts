@@ -1,7 +1,6 @@
 import { TonePlayer } from '../audio/tone';
 import { COURSES, courseById, practiceUnit } from '../game/courses';
 import { Progress, type ProgressState } from '../game/progress';
-import { playRight, playUnlock, playWrong } from '../game/sounds';
 import { codeFor } from '../morse/codec';
 import { timingFor, toSegments } from '../morse/timing';
 import type { Settings } from '../state/settings';
@@ -202,7 +201,6 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
     position += 1;
     renderWord();
     if (outcome.added) {
-      await playUnlock(Math.min(settings.volume, 0.4));
       renderInput();
       showToast(`New: <strong>${escapeHtml(label(outcome.added))}</strong> <span class="code">${codeHtml(codeFor(outcome.added) ?? '')}</span>`);
     } else if (outcome.learned) {
@@ -220,7 +218,6 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
     if (!char) return;
     if (correct) {
       flash('right');
-      void playRight(Math.min(settings.volume, 0.4));
       const outcome = missedThisLetter ? { learned: false, complete: progress.complete } : progress.record(char, true);
       save();
       renderLights();
@@ -232,7 +229,6 @@ export function mountLearn(root: HTMLElement, initialSettings: Settings): Screen
       await advance(outcome);
     } else {
       flash('wrong');
-      void playWrong(Math.min(settings.volume, 0.4));
       if (!missedThisLetter) {
         progress.record(char, false);
         save();
