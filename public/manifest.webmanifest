@@ -2,14 +2,18 @@
   "name": "Morse Trainer",
   "short_name": "Morse",
   "description": "A playful Morse code trainer for learning, receiving and sending, with a mock test for the Indian ham radio (ASOC) exam.",
+  "id": "/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#f04a3e",
   "theme_color": "#f04a3e",
+  "categories": ["education", "games"],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }
