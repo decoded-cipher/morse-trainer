@@ -54,16 +54,16 @@ export function mountReference(root: HTMLElement, initialSettings: Settings): Sc
         <p class="muted small">Tap any character to hear it.</p>
         ${groups
           .map(
-            ([title, chars]) => `<h3>${title}</h3><div class="chart">${chars
+            ([title, chars]) => `<h3>${title}</h3><div class="chart${title === 'Letters' ? '' : ' wide'}">${chars
               .map(
                 (char) => `<button type="button" class="chart-item" data-play="${escapeHtml(char)}">
-                  <span class="mono">${escapeHtml(char === '=' ? '= (BT)' : char)}</span>${codeHtml(CHAR_TO_CODE[char])}</button>`,
+                  <span class="mono">${escapeHtml(char)}</span>${codeHtml(CHAR_TO_CODE[char])}</button>`,
               )
               .join('')}</div>`,
           )
           .join('')}
         <h3>Prosigns</h3>
-        <div class="chart">${Object.entries(PROSIGNS)
+        <div class="chart wide">${Object.entries(PROSIGNS)
           .map(
             ([name, code]) => `<button type="button" class="chart-item" data-play="&lt;${name}&gt;">
               <span class="mono">${name}</span>${codeHtml(code)}</button>`,

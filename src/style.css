@@ -1928,7 +1928,7 @@ td.fail {
 
 @media (min-width: 861px) {
   .chart-screen {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
     grid-auto-flow: row;
   }
 }
@@ -2223,4 +2223,113 @@ dialog .dialog-head .close {
   content: ' · ' attr(data-done);
   color: var(--good);
   font-weight: 800;
+}
+
+/* Use the room there is: controls stretch to share their row. */
+dialog {
+  width: min(44rem, calc(100vw - 2rem));
+}
+
+.card .dialog-tabs,
+.dialog-tabs {
+  align-self: stretch;
+  display: flex;
+}
+
+.dialog-tabs button,
+.card .dialog-tabs button {
+  flex: 1;
+}
+
+@media (min-width: 640px) {
+  .dialog-body .settings {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.6rem;
+  }
+
+  .key-row {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .reset-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .reset-panel > p,
+  .reset-row.danger {
+    grid-column: 1 / -1;
+  }
+}
+
+.field .dropdown,
+.keys-panel .dropdown {
+  display: flex;
+  width: 100%;
+}
+
+.field .dropdown-button,
+.card .field .dropdown-button {
+  width: 100%;
+}
+
+.row > .field:not(.check) {
+  flex: 1 1 9rem;
+}
+
+.row > .field input[type='number'] {
+  width: 100%;
+}
+
+.row:has(> .row.inline) > .row.inline {
+  flex: 2 1 18rem;
+}
+
+.row.inline > .field:not(.check) {
+  flex: 1 1 8rem;
+}
+
+[data-role='setup'] .buttons > button,
+.target .buttons > button,
+.q-prompt + .choices + * .primary {
+  flex: 1 1 auto;
+}
+
+.panel .row.buttons:not(:has(> span, > p)) > button,
+.panel .row:has(> [data-role='copy-play']) > button {
+  flex: 1 1 auto;
+}
+
+.chart.wide {
+  grid-template-columns: repeat(auto-fill, minmax(4.9rem, 1fr));
+}
+
+.chart-item .code {
+  gap: 0.18em;
+  max-width: 100%;
+}
+
+.chart-item .code .dash {
+  width: 1.15em;
+}
+
+@media (max-height: 800px) {
+  .chart.wide {
+    grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr));
+  }
+
+  .card .chart-item {
+    padding: 0.2rem 0.2rem 0.35rem;
+  }
+}
+
+.panel .row.buttons:has(> button:nth-child(4)) > button {
+  flex-basis: 40%;
+}
+
+.panel .row.buttons > button {
+  white-space: nowrap;
 }
